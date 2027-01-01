@@ -19,6 +19,17 @@ const base={
  cafe:geo(38.45495,27.0986),
  bakery:geo(38.455538,27.103206)
 };
+// Looking toward a public model is separate from path/portal coordinates.
+const schoolBuilding=data.buildings.find(b=>b.id===867141367);
+const schoolView=schoolBuilding?.points.reduce((acc,p)=>[acc[0]+p[0]/schoolBuilding.points.length,acc[1]+p[1]/schoolBuilding.points.length],[0,0])||base.school;
+export const exteriorViewIds=new Set(['school','market','park','theatre','cafe','ferry','bakery']);
+export function exteriorLook(place,x,z){
+ if(!place||!exteriorViewIds.has(place.id))return null;
+ const [tx,tz]=place.id==='school'?schoolView:[place.featureX,place.featureZ];
+ const distance=Math.hypot(tx-x,tz-z);
+ if(!Number.isFinite(distance)||distance<.15)return null;
+ return {yaw:Math.atan2(tx-x,-(tz-z)),pitch:Math.min(.16,Math.max(-.10,Math.atan2(place.id==='theatre'?1.1:place.id==='market'?1.25:.15,distance)))};
+}
 const portalIds=new Set(['home','school','market','park','pets']);
 const stationIds={coast:'coast',sunset:'sunset',bridge:'bridge',ferry:'ferry',cycle:'cyclelane',theatre:'theatre',square:'square',cafe:'parkcafe',bakery:'bakery'};
 export const cityPlaces=landmarks.map(l=>{

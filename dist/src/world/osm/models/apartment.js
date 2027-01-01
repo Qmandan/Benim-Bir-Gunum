@@ -1,33 +1,44 @@
-import {prism} from '../../../engine/geometry.js';
-import {ccw,walls,panel,glazed,ledge,roofline} from './facade.js';
-const palette=['#d6bda4','#b7c5c7','#e5d4b8','#d1c5bf','#c6a391','#dddcd1','#b9c5ae','#d7b4a3'];
-const glass=['#45626e','#799398','#5b727d','#344e5e'];
+import {prism,box,withSurface} from '../../../engine/geometry.js';
+import {ccw,walls,panel,facadeBlock,frameWindow,balcony,entrance,center} from './facade.js';
+import {rankFrontages} from './frontage.js';
+import {cityPlaces} from '../city-places.js';
+const hubs=cityPlaces.filter(p=>['school','market','theatre','square','cafe','park','bakery','ferry'].includes(p.id));
+export function detailedApartment(f,p){const [x,z]=center(p);return f.id%9===0||hubs.some(q=>Math.hypot(x-q.featureX,z-q.featureZ)<27)}
+const palette=['#d9c4ac','#becacd','#e5d5bd','#cbc2b8','#c9a995','#dfdcd1','#b9c5b3','#d2b3a2'];
+const glazing=['#496575','#6d8b92','#58727f','#3c5262'];
 export function apartment(f,points,height){
  const p=ccw(points),id=f.id,wall=palette[id%palette.length],h=Math.max(1.4,height);
- prism(p,h,wall,id%3===0?'#9f9088':'#b8b6ad',true);
- const sides=walls(p),front=[...sides].sort((a,b)=>b.len-a.len)[0];
+ prism(p,h,wall,id%3===0?'#a79a90':'#b8b6ad',true);
+ const sides=rankFrontages(walls(p)),front=sides[0],style=id%4,rich=detailedApartment(f,p);
  for(const w of sides){
-  if(w.len<1.75)continue;
-  const bays=Math.min(w===front?3:2,Math.max(1,Math.floor(w.len/2.5))),floors=Math.max(1,Math.round(h/1.65)),step=h/floors;
-  // Ground-floor stone plinth, recessed door and alternating glazing.
-  if(w===front)panel(w,.5,w.len-.08,.03,Math.min(.36,step*.24),'#aaa398',.025,'stone');
+  if(w.len<1.65)continue;
+  const main=w===front,detail=rich&&main&&w.len>2.7,bays=Math.min(main?(rich?4:3):2,Math.max(1,Math.floor(w.len/(main?2.05:2.6)))),floors=Math.max(1,Math.round(h/1.65)),step=h/floors;
+  if(main){
+   panel(w,.5,w.len-.08,.03,Math.min(.38,step*.23),'#aaa398',.025,'stone');
+   if(rich)facadeBlock(w,.5,w.len*.97,h-.12,.12,.012,.09,'#c9c3b7');
+   if(rich&&style===2)panel(w,.16,w.len*.18,.38,Math.max(.6,h-.56),'#b1a093',.02,'stone');
+  }
   for(let floor=0;floor<floors;floor++){
-   const y=floor*step,wh=Math.min(.84,step*.54);
-   if(floor>0&&w===front&&floor%2===0)panel(w,.5,w.len-.06,y-.05,.09,'#e4dfd3');
-   // Alternate façade variation by footprint ID, not by personal property details.
+   const y=floor*step,wh=Math.min(.89,step*.56),wy=y+step*.28;
+   if(main&&floor>0&&(rich||floor%2===0))panel(w,.5,w.len-.07,y-.045,.075,'#e6e0d3',.024);
    for(let j=0;j<bays;j++){
-    const u=(j+.5)/bays,ww=Math.min(.97,w.len/bays*.57);
-    if(floor===0&&w===front&&j===0){
-     panel(w,u,Math.min(1,w.len/bays*.7),.04,Math.min(1.25,step*.88),'#46565b',.025,'glass');
-     panel(w,u,.08,.32,.48,'#c9bda6',.052);continue;
-    }
-    if(w===front) {panel(w,u,ww,y+step*.31,wh,'#eae7dd');panel(w,u,ww*.80,y+step*.36,wh*.82,glass[(id+j+floor)%glass.length],.045,'glass')}
-    else panel(w,u,ww,y+step*.31,wh,glass[(id+j+floor)%glass.length],.025,'glass');
-    if(w===front&&floor>0&&(id+j)%4===0){
-     const bw=ww*1.3;ledge(w,u,bw,y+step*.22,.3,'#d3cbbf');
-     panel(w,u,bw,y+step*.22,.37,id%2?'#86999f':'#b5b8b1',.30);
+    const u=(j+.5)/bays,ww=Math.min(main?1.14:.98,w.len/bays*.67),glass=glazing[(id+j+floor)%glazing.length];
+    if(floor===0&&main&&j===0){if(rich)entrance(w,u,Math.min(1.12,w.len/bays*.8),0,Math.min(1.35,step*.88));else panel(w,u,Math.min(1,w.len/bays*.7),.04,Math.min(1.25,step*.88),'#46565b',.025,'glass');continue}
+    if(detail){
+     // Distinct apartment archetypes: paired windows, shutters, door + balcony.
+     const isBalcony=floor>0&&y+step*.18>1.68&&(style===0?j===bays-1:style===1?(id+j)%3===0:style===2?j===0:floor%2===0&&j===bays-1);
+     if(isBalcony){
+      panel(w,u,ww,y+step*.13,step*.77,'#e3ded2',.03);
+      panel(w,u,ww*.78,y+step*.19,step*.65,glass,.048,'glass');
+      balcony(w,u,Math.min(ww*1.4,w.len/bays*.9),y+step*.17,style%2);
+     } else {
+      frameWindow(w,u,ww,wy,wh,{frame:'#eae6db',glass,divider:true,shutter:style===3&&floor%2===0});
+     }
+    }else{
+     if(main){panel(w,u,ww,wy,wh,'#dcd8ce');panel(w,u,ww*.84,wy+.046,wh*.86,glass,.045,'glass');if(floor>0&&(id+j)%4===0){panel(w,u,ww*1.18,y+step*.23,.31,'#9baba9',.26,'glass');panel(w,u,ww*1.2,y+step*.54,.045,'#d4cbbb',.27)}}else panel(w,u,ww,wy,wh,glass,.025,'glass');
     }
    }
   }
  }
+ if(rich&&h>3.2&&id%4===1){const [x,z]=center(p);withSurface('stone',()=>box(x,h,z,.55,.38,.58,'#b6b3a9'))}
 }

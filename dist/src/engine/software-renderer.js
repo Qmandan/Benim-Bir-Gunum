@@ -21,7 +21,7 @@ for(const face of [...visibleFaces(eye),...dynamic]){
 if(face.surface==='roof'&&face.p.every(p=>p[1]>=eye[1]-.01))continue;
 // Detailed footprint walls/panels are authored in CCW ground winding. Ignore the
 // back wall to avoid painter artefacts when a façade is close to the camera.
-if(face.surface==='plaster'||face.surface==='glass'){
+if(face.frontOnly||face.surface==='plaster'||face.surface==='glass'){
  const [a,b,c]=face.p,ex=b[0]-a[0],ez=b[2]-a[2];
  if(Math.abs(c[1]-a[1])>.01&&(-ez*(eye[0]-a[0])+ex*(eye[2]-a[2]))>0)continue;
 }

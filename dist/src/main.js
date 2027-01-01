@@ -1,5 +1,5 @@
 import {isCity,streetAt,cityFree} from './world/osm/city-network.js';
-import {cityPlaces,cityById,legacyById,legacyArea,interiorSpawn,homeAreas,setHomeArea} from './world/osm/city-places.js';
+import {cityPlaces,cityById,legacyById,legacyArea,interiorSpawn,homeAreas,setHomeArea,exteriorViewIds,exteriorLook} from './world/osm/city-places.js';
 import {mapXY,drawCityMap} from './ui/city-map.js';
 import {buildWorld} from './world/world.js';
 import {createRenderer} from './engine/renderer-loader.js';
@@ -28,7 +28,8 @@ function close(){ $('choice').hidden=true;paused=false;save() }
 function open(icon,title,prompt){paused=true;stopAuto();return panel(icon,title,prompt,close)}
 function stopAuto(){auto=[];destination=null;$('guide').textContent='📍 Yakındaki yerler'}
 function transfer(px,pz){if(riding)dismount();x=px;z=pz;pitch=0;if(isCity(px,pz)&&!isCity(state.bike.x,state.bike.z))state.bike={x:px,z:pz};if(state.pet)spawnPet();stopAuto();save();updateHUD()}
-function exitToCity(){if(isCity(x,z))return;let p=cityById(legacyArea(x,z));transfer(p.x,p.z);toast('Bostanlı sokaklarındasın!')}
+function faceExterior(p){const view=exteriorLook(p,x,z);if(view){yaw=view.yaw;pitch=view.pitch;save()}}
+function exitToCity(){if(isCity(x,z))return;let p=cityById(legacyArea(x,z));transfer(p.x,p.z);faceExterior(p);toast('Bostanlı sokaklarındasın!')}
 function enterInterior(id,goal=null){let p=legacyById(id);if(!p)return;transfer(...(interiorSpawn[id]||[p.x,p.z]));close();toast(p.label+' · iç mekân');if(goal)go(goal,true)}
 function go(target,legacyOnly=false){
  close();stopAuto();
@@ -44,7 +45,7 @@ function go(target,legacyOnly=false){
  destination=target;$('guide').textContent='⏸ Dur';speak(target.label+' yönüne gidiyoruz.');
 }
 function getNearest(){const list=(isCity(x,z)?cityPlaces:stations).map(s=>({...s,d:Math.hypot(s.x-x,s.z-z)}));if(state.pet&&petPos)list.push({id:'pet-live',x:petPos.x,z:petPos.z,label:state.pet.name,icon:state.pet.kind==='dog'?'🐶':'🐱',d:Math.hypot(petPos.x-x,petPos.z-z),actions:[{id:'petwalk',icon:'🐾',name:'Birlikte gez',special:'pet',care:'walk'},{id:'petplay',icon:'🎾',name:'Birlikte oyun oyna',special:'pet',care:'play'},{id:'petwater-live',icon:'💧',name:'Su ver',special:'pet',care:'water'}]});return list.sort((a,b)=>a.d-b.d)}
-function useStation(s){if(!s||!near(s.x,s.z,1.75)){toast('Biraz daha yaklaş.');return}if(riding)dismount();let p=open(s.icon,s.label,'Ne yapmak istersin?');for(let a of s.actions)button(p,a.icon+' '+a.name,()=>a.special==='enter'?enterInterior(a.portal):playActivity(a,api))}
+function useStation(s){if(!s||!near(s.x,s.z,1.75)){toast('Biraz daha yaklaş.');return}if(riding)dismount();if(s.city)faceExterior(s);let p=open(s.icon,s.label,'Ne yapmak istersin?');if(s.city&&exteriorViewIds.has(s.id))button(p,'👀 Dışarıdan bak',()=>{faceExterior(s);close()});for(let a of s.actions)button(p,a.icon+' '+a.name,()=>a.special==='enter'?enterInterior(a.portal):playActivity(a,api))}
 function interact(){if(paused||animation)return;let s=getNearest()[0];if(s&&s.d<=1.75)useStation(s);else if(near(state.bike.x,state.bike.z,1.75)&&!riding)bike();else toast('Yakındaki bir eşyanın yanına git.')}
 function finish(a,message,delta,minutes){reward(state,a.name,minutes||7,delta||[0,0,4,0]);close();toast('✨ '+message);speak(message);updateHUD()}
 function spawnPet(){petPos={x:x+.5,z:z+.5,yaw:0};if(!free(petPos.x,petPos.z))petPos={x,z,yaw:0}}
@@ -81,7 +82,7 @@ function resize(){let d=Math.min(renderer.software?.78:1.25,devicePixelRatio||1)
 let lastHUD=0;
 function render(now){resize();let dt=Math.min(.06,(now-last)/1000);last=now;let moving=false;if(!paused&&!animation){tick+=dt;if(tick>=2.4){advance(state,Math.floor(tick/2.4));tick%=2.4}let f=-joy[1]+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joy[0]+(keys.d?1:0)-(keys.a?1:0);if(keys.arrowleft)yaw-=dt*1.7;if(keys.arrowright)yaw+=dt*1.7;if(Math.abs(f)+Math.abs(s)>.06){stopAuto();let l=Math.max(1,Math.hypot(f,s)),speed=riding?5.8:3.15;move((Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*speed/l,(-Math.cos(yaw)*f+Math.sin(yaw)*s)*dt*speed/l);moving=true}else if(destination){if(auto.length){let [tx,tz]=auto[0],dx=tx-x,dz=tz-z,dist=Math.hypot(dx,dz);if(dist<.1)auto.shift();else{let a=Math.atan2(dx,-dz),diff=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw));yaw+=diff*Math.min(1,dt*6);let d=Math.min(dist,dt*4.5),ox=x,oz=z;move(dx/dist*d,dz/dist*d);if(Math.hypot(x-ox,z-oz)<.0001){stopAuto();toast('Yolu tekrar bulalım.')}moving=true;pitch*=.94}}else{let arrived=destination;stopAuto();toast('Buradayız: '+arrived.label);if(arrived.interiorGoal)enterInterior(arrived.portal,arrived.interiorGoal);else if(arrived.city&&arrived.actions?.length&&near(arrived.x,arrived.z,1.8))useStation(arrived)}}movePet(dt);saveTimer+=dt;if(saveTimer>5){save();saveTimer=0}}
 let y=1.32+(riding?.15:0)+(moving?Math.sin(now*.012)*.025:0),az=z,ax=x,ap=pitch,entities=[];
-if(!riding)entities.push({mesh:bikeModel,x:state.bike.x,z:state.bike.z,yaw:.3});
+if(!riding&&Math.hypot(x-state.bike.x,z-state.bike.z)>.65)entities.push({mesh:bikeModel,x:state.bike.x,z:state.bike.z,yaw:.3});
 if(state.pet&&petPos)entities.push({mesh:state.pet.kind==='dog'?dogModel:catModel,...petPos});
 else{entities.push({mesh:catModel,x:-1.5,z:13.9,yaw:2.8},{mesh:dogModel,x:3.4,z:13.9,yaw:2.8})}
 let bx=39.4,bz=18.5,by=0;if(animation){let a=animation,t=Math.min(1,(now-a.start)/a.duration);if(a.kind==='swing'){az=z+Math.sin(t*Math.PI*4)*.58;y+=.19+Math.sin(t*Math.PI*4)**2*.32;ap=Math.sin(t*Math.PI*4)*.16}else if(a.kind==='slide'){ax=x+Math.sin(t*Math.PI)*.6;y+=1.1*(1-t);ap=-.25}else if(a.kind==='ball'){let q=Math.sin(t*Math.PI);bx=x+(40.5-x)*q;bz=z+(18-z)*q;by=Math.abs(Math.sin(t*Math.PI*2))*.55}if(t>=1){animation=null;a.done()}}
