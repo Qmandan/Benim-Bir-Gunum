@@ -46,3 +46,6 @@ export function facadePane(a,b,u,width,y,h,col){
  const x=a[0]+dx*u,z=a[1]+dz*u,ox=dz/d*.015,oz=-dx/d*.015,wx=dx/d*width/2,wz=dz/d*width/2;
  quad([x-wx+ox,y,z-wz+oz],[x+wx+ox,y,z+wz+oz],[x+wx+ox,y+h,z+wz+oz],[x-wx+ox,y+h,z-wz+oz],col);
 }
+
+// Public reusable surface primitive for modular city models.
+export const surfaceQuad=quad;
