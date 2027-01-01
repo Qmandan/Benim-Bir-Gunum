@@ -108,3 +108,6 @@ npm test
 ```
 
 Testler dünya geometrisi, istasyonlara erişim, jeton/sepet, ürün tüketimi, hayvan bakımı ve günlük ilerlemeyi doğrular.
+
+### v0.9 — Yaşayan Bostanlı
+Yaya ve araç animasyonları, örnek yaya geçitleri, park arkadaşları ve saate bağlı aydınlatma. Modül ayrıntıları: [NEIGHBORHOOD_LIFE.md](docs/NEIGHBORHOOD_LIFE.md).

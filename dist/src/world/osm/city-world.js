@@ -1,3 +1,4 @@
+import {buildCrossings} from '../life/traffic.js';
 import {box,polygon,strip,withSurface} from '../../engine/geometry.js';
 import {data,citySegments,cityBounds} from './city-network.js';
 import {apartment} from './models/apartment.js';
@@ -24,6 +25,7 @@ export function buildCity(){
   withSurface(path?'paving':'asphalt',()=>strip(s.pa,s.pb,s.width,.045,path?'#c5bba5':s.road.kind==='cycleway'?'#598ca3':'#85898a'));
   if(!path&&s.road.kind!=='cycleway'&&s.cost>4){let n=Math.ceil(s.cost/4);for(let i=0;i<n;i++){let a=i/n,b=Math.min(1,a+0.4/n);strip([s.pa[0]+(s.pb[0]-s.pa[0])*a,s.pa[1]+(s.pb[1]-s.pa[1])*a],[s.pa[0]+(s.pb[0]-s.pa[0])*b,s.pa[1]+(s.pb[1]-s.pa[1])*b],.07,.058,'#e5e2cc')}}
  }
+ buildCrossings();
  for(const way of data.tram)for(let i=1;i<way.length;i++){let a=way[i-1],b=way[i];if(a[0]>=l&&a[0]<=r&&a[1]>=t&&a[1]<=cityBounds[3]&&b[0]>=l&&b[0]<=r&&b[1]>=t&&b[1]<=cityBounds[3])strip(a,b,.22,.06,'#646e73')}
  // Source footprints retained, independent architectural model modules.
  for(const f of data.buildings){const p=clipPolygon(f.points);if(p.length<3)continue;const h=f.height*data.scale;if(!publicBuilding(f,p,h))apartment(f,p,h)}

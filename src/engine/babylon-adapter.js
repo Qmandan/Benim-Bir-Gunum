@@ -76,10 +76,10 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
   function buildMesh(name,raw,from=0,to=raw.length,surface='plain'){let mesh=new Mesh(name,scene);convertVertexData(raw,from,to,surface).applyToMesh(mesh);mesh.material=materialFor(surface);mesh.isPickable=false;mesh.useVertexColors=true;return mesh}
   for(const group of splitSurfaces(vertices,surfaceKinds))for(let i=0;i<group.raw.length;i+=stride){let mesh=buildMesh('neighborhood-'+group.name+'-'+i,group.raw,i,Math.min(i+stride,group.raw.length),group.name);mesh.freezeWorldMatrix();chunks.push(mesh)}
   const pool=new Map();
-  function update({eye,forward,sky,light,entities=[]}){
+  function update({eye,forward,sky,light,sunDirection,sunColor,entities=[]}){
     camera.position.copyFrom(cameraVector(eye));camera.setTarget(camera.position.add(cameraVector(forward)));camera.upVector.set(0,1,0);
     scene.clearColor.set(sky[0],sky[1],sky[2],1);scene.fogColor.set(sky[0],sky[1],sky[2]);
-    hemi.intensity=.92*light;sun.intensity=.4*light;
+    hemi.intensity=.92*light;sun.intensity=.4*light;if(sunDirection)sun.direction.copyFrom(cameraVector(sunDirection).normalize());if(sunColor)sun.diffuse.set(...sunColor);
     let counters=new Map();for(let list of pool.values())for(let obj of list)obj.setEnabled(false);
     for(let entry of entities){
       let i=counters.get(entry.mesh)||0;counters.set(entry.mesh,i+1);
