@@ -1,3 +1,4 @@
+import {showMemory,showHopscotch} from '../ui/minigame-panels.js';
 import {panel,button,note,row,drawing,$} from '../ui/panels.js';
 import {products,total,quantity,add,remove,pay,eat} from './shopping.js';
 import {adopt,care} from './pet.js';
@@ -10,6 +11,8 @@ const open=(prompt=a.name)=>panel(a.icon,a.name,prompt,close);
 const complete=(message=a.message||'Çok güzel!',delta=a.delta,minutes=a.minutes)=>finish(a,message,delta,minutes);
 function sequence(steps,i=0){let p=open('Adım '+(i+1)+' / '+steps.length);note(p,steps[i]);speak(steps[i]);button(p,'✓ '+steps[i],()=>i+1<steps.length?sequence(steps,i+1):complete())}
 switch(a.special){
+case 'memory':showMemory(open,()=>complete('Harika! Bütün eşleri buldun.',[-1,0,12,0],8));return;
+case 'hopscotch':showHopscotch(open,()=>complete('Sekseği tamamladın!',[-2,0,14,0],8));return;
 case 'sleep':{let p=open('Uyuduğunda ertesi sabah başlar. Hayvanının bakımını unutma!');button(p,'🌙 İyi geceler',()=>{sleep(s);api.newDay()});return}
 case 'dress':{let p=open('Bugün ne giymek istersin?');for(let c of a.choices)button(p,c,()=>{s.clothes=c;complete('Kıyafetini seçtin: '+c)});return}
 case 'draw':drawing(open('Parmağınla renkli bir resim çiz.'),()=>complete('Harika bir resim yaptın!',[0,0,12,0],12));return;

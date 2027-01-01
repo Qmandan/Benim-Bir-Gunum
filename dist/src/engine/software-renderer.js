@@ -1,41 +1,44 @@
 import {faces} from './geometry.js';
-import {surfaceUV} from './materials/surfaces.js';
-import {createCanvasSurfaces} from './materials/canvas-surfaces.js';
+import {surfaceUV,surfacePixels} from './materials/surfaces.js';
+import {makeRaster,clipNear} from './depth-raster.js';
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 export function softwareRenderer(canvas){
-const ctx=canvas.getContext('2d',{alpha:false});
-if(!ctx){document.getElementById('error').hidden=false;throw Error('No canvas support')}
-let last=0;const paintSurface=createCanvasSurfaces(ctx);
-// Static spatial culling: only draw nearby geometry in the larger GIS world.
-const tiles=new Map(),cell=25;
-for(const face of faces){let xs=face.p.map(p=>p[0]),zs=face.p.map(p=>p[2]);for(let i=Math.floor(Math.min(...xs)/cell);i<=Math.floor(Math.max(...xs)/cell);i++)for(let j=Math.floor(Math.min(...zs)/cell);j<=Math.floor(Math.max(...zs)/cell);j++){let k=i+','+j;if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(face)}}
-function visibleFaces(eye){let set=new Set();for(let i=Math.floor((eye[0]-70)/cell);i<=Math.floor((eye[0]+70)/cell);i++)for(let j=Math.floor((eye[2]-70)/cell);j<=Math.floor((eye[2]+70)/cell);j++)for(let f of tiles.get(i+','+j)||[])set.add(f);return set}
-return {software:true,resize(){},draw({eye,right,forward,up,aspect,sky,light,entities=[]}){
-const now=performance.now();if(now-last<45)return;last=now;
-const w=canvas.width,h=canvas.height,f=h*.64,near=.08;
-const rgb=a=>'rgb('+a.map(v=>Math.round(Math.min(1,Math.max(0,v))*255)).join(',')+')';
-const skyGradient=ctx.createLinearGradient(0,0,0,h*.78);skyGradient.addColorStop(0,rgb(sky.map((v,i)=>v*(i===2?.91:.82))));skyGradient.addColorStop(.7,rgb(sky));skyGradient.addColorStop(1,rgb(sky.map(v=>v*.88+.12)));ctx.fillStyle=skyGradient;ctx.fillRect(0,0,w,h);
-let items=[];
-const dynamic=entities.flatMap(e=>{let a=e.yaw||0,c=Math.cos(a),s=Math.sin(a);return e.mesh.faces.map(face=>({k:face.k,p:face.p.map(([x,y,z])=>[x*c+z*s+e.x,y+(e.y||0),-x*s+z*c+e.z])}))});
-for(const face of [...visibleFaces(eye),...dynamic]){
-// A building roof is an upward surface, never visible from beneath it.
-if(face.surface==='roof'&&face.p.every(p=>p[1]>=eye[1]-.01))continue;
-// Detailed footprint walls/panels are authored in CCW ground winding. Ignore the
-// back wall to avoid painter artefacts when a façade is close to the camera.
-if(face.frontOnly||face.surface==='plaster'||face.surface==='glass'){
- const [a,b,c]=face.p,ex=b[0]-a[0],ez=b[2]-a[2];
- if(Math.abs(c[1]-a[1])>.01&&(-ez*(eye[0]-a[0])+ex*(eye[2]-a[2]))>0)continue;
+ const ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx)throw Error('No canvas support');
+ const off=document.createElement('canvas'),out=off.getContext('2d',{alpha:false});
+ const tiles=new Map(),cell=24,tex=new Map();
+ for(const face of faces){
+  const xs=face.p.map(p=>p[0]),zs=face.p.map(p=>p[2]);
+  // Store texture coordinates once for each static polygon, including glass quads.
+  const item={...face,uv:face.surface&&face.surface!=='plain'?surfaceUV(face.p,face.surface):null};
+  for(let i=Math.floor(Math.min(...xs)/cell);i<=Math.floor(Math.max(...xs)/cell);i++)for(let j=Math.floor(Math.min(...zs)/cell);j<=Math.floor(Math.max(...zs)/cell);j++){const k=i+','+j;if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(item)}
+ }
+ function visible(eye){let set=new Set();for(let i=Math.floor((eye[0]-65)/cell);i<=Math.floor((eye[0]+65)/cell);i++)for(let j=Math.floor((eye[2]-65)/cell);j<=Math.floor((eye[2]+65)/cell);j++)for(const f of tiles.get(i+','+j)||[])set.add(f);return set}
+ let raster=null,image=null,last=0,adaptive=520,quality='auto',lastKey='',unchanged=0;
+ function texture(name){if(!tex.has(name))tex.set(name,surfacePixels(name,64));return tex.get(name)}
+ function draw({eye,right,forward,up,sky,light,entities=[],sunDirection}){
+  const now=performance.now();if(now-last<42)return;last=now;
+  const limit=quality==='low'?360:quality==='high'?680:adaptive;
+  const w=Math.max(160,Math.min(canvas.width,limit)),h=Math.max(100,Math.round(w*canvas.height/canvas.width));
+  if(!raster||raster.width!==w||raster.height!==h){off.width=w;off.height=h;raster=makeRaster(w,h);image=out.createImageData(w,h)}
+  const f=h*.64,near=.08; raster.clear(sky);
+  function paint(face){
+   const poly0=face.p;
+   if(face.frontOnly){const [a,b,c]=poly0,ex=b[0]-a[0],ez=b[2]-a[2];if(Math.abs(c[1]-a[1])>.01&&(-ez*(eye[0]-a[0])+ex*(eye[2]-a[2]))>0)return}
+   let min=Infinity,max=-Infinity,depth=0,poly=[];
+   for(let i=0;i<poly0.length;i++){const p=poly0[i],d=[p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]],z=dot(d,forward),uv=face.uv?.[i]||[0,0];poly.push([dot(d,right),dot(d,up),z,...uv]);min=Math.min(min,z);max=Math.max(max,z);depth+=z}
+   if(max<near||min>65)return; if(min<near)poly=clipNear(poly,near);if(poly.length<3)return;
+   const projected=poly.map(p=>{const iz=1/p[2];return [w/2+p[0]*f*iz,h/2-p[1]*f*iz,iz,p[3]*iz,p[4]*iz]});
+   if(projected.every(p=>p[0]<0)||projected.every(p=>p[0]>w)||projected.every(p=>p[1]<0)||projected.every(p=>p[1]>h))return;
+   depth/=poly0.length;
+   const fog=Math.max(0,Math.min(.86,(depth-21)/53));
+   const color=face.k.map((v,i)=>(v*light*(1-fog)+sky[i]*fog)*255),map=face.uv&&depth<38?texture(face.surface):null;
+   for(let j=1;j<projected.length-1;j++)raster.triangle(projected[0],projected[j],projected[j+1],color,map);
+  }
+  for(const face of visible(eye))paint(face);
+  for(const e of entities){const a=e.yaw||0,c=Math.cos(a),s=Math.sin(a);for(const face of e.mesh.faces)paint({k:face.k,p:face.p.map(([x,y,z])=>[x*c+z*s+e.x,y+(e.y||0),-x*s+z*c+e.z])})}
+  image.data.set(raster.rgba);out.putImageData(image,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,canvas.width,canvas.height);
+  const elapsed=performance.now()-now;if(quality==='auto'){if(elapsed>78&&adaptive>360){adaptive=Math.max(360,adaptive-40);unchanged=0}else if(elapsed<30){if(++unchanged>35&&adaptive<640){adaptive+=20;unchanged=0}}else unchanged=0}
+ }
+ return {software:true,mode:'depth-canvas',resize(){},draw,setQuality(value){quality=value;adaptive=520}};
 }
-let poly=[], min=Infinity,max=-Infinity,depth=0;
-for(const p of face.p){let x=p[0]-eye[0],y=p[1]-eye[1],z=p[2]-eye[2];let q=[x*right[0]+y*right[1]+z*right[2],x*up[0]+y*up[1]+z*up[2],x*forward[0]+y*forward[1]+z*forward[2]];poly.push(q);min=Math.min(min,q[2]);max=Math.max(max,q[2]);depth+=q[2]}
-if(max<near||min>65)continue;
-if(min<near){let clipped=[];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];if(a[2]>=near)clipped.push(a);if((a[2]>=near)!=(b[2]>=near)){let t=(near-a[2])/(b[2]-a[2]);clipped.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,near])}}poly=clipped}
-if(poly.length<3)continue;
-let xy=poly.map(p=>[w/2+p[0]*f/p[2],h/2-p[1]*f/p[2]]);
-if(xy.every(p=>p[0]<0)||xy.every(p=>p[0]>w)||xy.every(p=>p[1]<0)||xy.every(p=>p[1]>h))continue;
-depth/=face.p.length;let fog=Math.max(0,Math.min(.82,(depth-21)/53));
-let floor=face.p.every(p=>p[1]<.075);
-items.push({xy,depth,surface:face.surface,uv:face.surface&&face.surface!=='plain'&&min>=near&&depth<34?surfaceUV(face.p,face.surface):null,c:rgb(face.k.map((v,i)=>v*light*(1-fog)+sky[i]*fog)),d:floor?1000-Math.max(...face.p.map(p=>p[1]))*1000+depth*.001:depth});
-}
-items.sort((a,b)=>b.d-a.d);
-for(const v of items){ctx.fillStyle=v.c;ctx.beginPath();ctx.moveTo(...v.xy[0]);for(let i=1;i<v.xy.length;i++)ctx.lineTo(...v.xy[i]);ctx.closePath();ctx.fill();ctx.strokeStyle=v.c;ctx.lineWidth=.65;ctx.stroke();paintSurface(v,f)}
-}}}

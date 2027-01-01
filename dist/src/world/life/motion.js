@@ -59,6 +59,6 @@ export function createNeighborhoodLife(){
   }
   return entities;
  }
- function friends(x,z){return children.filter(p=>Math.hypot(x-p.x,z-p.z)<1.75).map(p=>({id:p.id,x:p.x,z:p.z,label:'Arkadaşım '+p.name,icon:'👋',region:'Park Kafe · Çocuk parkı',d:Math.hypot(x-p.x,z-p.z),actions:[{id:p.id+'-hello',icon:'👋',name:'Selamlaş',message:p.name+': Merhaba! Birlikte oynamak çok güzel.',delta:[0,0,8,0]},{id:p.id+'-play',icon:'🤝',name:'Birlikte oyun seç',choices:['Körebe','Seksek','Ebelemece'],message:p.name+': Harika bir oyun!',delta:[-2,0,12,0]}]}))}
+ function friends(x,z){return children.filter(p=>Math.hypot(x-p.x,z-p.z)<1.75).map(p=>({id:p.id,x:p.x,z:p.z,label:'Arkadaşım '+p.name,icon:'👋',region:'Park Kafe · Çocuk parkı',d:Math.hypot(x-p.x,z-p.z),actions:[{id:p.id+'-hello',icon:'👋',name:'Selamlaş',message:p.name+': Merhaba! Birlikte oynamak çok güzel.',delta:[0,0,8,0]},{id:p.id+'-play',icon:'🤝',name:'Birlikte seksek oyna',special:'hopscotch',message:p.name+': Harika bir oyun!',delta:[-2,0,12,0]}]}))}
  return {render,friends,hint:(x,z)=>isCity(x,z)?crossingHint(seconds,x,z):null};
 }

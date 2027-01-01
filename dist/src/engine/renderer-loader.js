@@ -8,5 +8,5 @@ export async function createRenderer(canvas){
     if(renderer)return renderer;
   }catch(error){console.warn('Babylon.js could not start; using compatibility renderer.',error)}
   const fallback=createLegacyRenderer(canvas);
-  return {...fallback,mode:fallback.software?'canvas':'legacy-webgl'};
+  return {...fallback,mode:fallback.mode||(fallback.software?'canvas':'legacy-webgl')};
 }

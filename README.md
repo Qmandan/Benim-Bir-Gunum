@@ -114,3 +114,6 @@ Yaya ve araç animasyonları, örnek yaya geçitleri, park arkadaşları ve saat
 
 ### v0.10 — Görsel gerçekçilik
 Cephe arketipleri, yeni vitrin/panjur/bitki ve sokak tabelaları, daha ayrıntılı insan ve araç modelleri. [Görsel motor notları](docs/VISUAL_REALISM.md).
+
+### v0.11 — Toplu iyileştirme paketi
+Derinlik tamponlu alternatif 3B çizici, uyarlanabilir çözünürlük, günlük yaşam planı, hafıza ve seksek mini oyunları, hayvan bakım önerileri ve kalıcı kontrol ayarları. Ayrıntılar: [CONSOLIDATED_RELEASE.md](docs/CONSOLIDATED_RELEASE.md).
