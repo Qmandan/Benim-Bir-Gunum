@@ -9,14 +9,14 @@ export function publicBuilding(f,points,height){
  const type=landmarkModels.get(f.id);if(!type)return false;
  const p=ccw(points),h=type==='school'?Math.max(3,height):type==='ferry'?Math.min(3.4,height):Math.max(3,height),sides=broadSides(p);
  const cols={market:'#c1c5a1',theatre:'#d7bf9d',school:'#e5cba1',ferry:'#e4dfd3'};
- prism(p,h,cols[type],type==='theatre'?'#867a70':'#b7b5a6');roofline(p,h);
+ prism(p,h,cols[type],type==='theatre'?'#867a70':'#b7b5a6',true);roofline(p,h);
  for(const w of sides){
   if(w.len<1.8)continue;
   if(type==='market'){
    for(let y=1.7;y<h-.4;y+=1.25){panel(w,.5,w.len*.94,y,.65,'#6a7472');const n=Math.ceil(w.len/3);for(let i=0;i<n;i++)panel(w,(i+.5)/n,.19,y,.65,'#c1c5a1',.05)}
-   panel(w,.5,w.len*.94,.12,1.17,'#54737b');panel(w,.5,w.len*.94,1.29,.35,'#c76b35');
+   panel(w,.5,w.len*.94,.12,1.17,'#54737b',.025,'glass');panel(w,.5,w.len*.94,1.29,.35,'#c76b35');
   } else if(type==='theatre'){
-   panel(w,.5,w.len*.9,.12,1.7,'#586a6d');panel(w,.5,w.len*.91,1.82,.38,'#8d674c');
+   panel(w,.5,w.len*.9,.12,1.7,'#586a6d',.025,'glass');panel(w,.5,w.len*.91,1.82,.38,'#8d674c');
    for(let j=0;j<Math.floor(w.len/1.45);j++)panel(w,(j+.5)/Math.floor(w.len/1.45),.10,.12,1.7,'#bea98e',.05);
   }else{
    const n=Math.min(12,Math.max(1,Math.floor(w.len/1.7)));
@@ -46,7 +46,7 @@ export function cafeAndPlayground(){
  if(p){const [x,z]=p;withOffset(x,0,z,()=>{
   const poly=[[-1.65,-1.2],[1.65,-1.2],[1.65,1.2],[-1.65,1.2]];
   prism(poly,1.6,'#657e7e','#9d7655');
-  for(const w of walls(poly)){panel(w,.5,w.len*.9,.13,1.15,'#8eb7bc');for(let j=1;j<4;j++)panel(w,j/4,.07,.13,1.15,'#795b45',.05)}
+  for(const w of walls(poly)){panel(w,.5,w.len*.9,.13,1.15,'#8eb7bc',.025,'glass');for(let j=1;j<4;j++)panel(w,j/4,.07,.13,1.15,'#795b45',.05)}
   sign(walls(poly)[0],'PARK KAFE',.5,1.29,.27,'#fff1d2','#755339');
   box(0,1.6,0,3.8,.15,2.9,'#a47d55');
  });}

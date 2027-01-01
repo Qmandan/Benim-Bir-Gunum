@@ -1,5 +1,5 @@
 // Shared facade primitives. Coordinates are projected game metres.
-import {prism,polygon,surfaceQuad} from '../../../engine/geometry.js';
+import {prism,polygon,surfaceQuad,withSurface} from '../../../engine/geometry.js';
 export const area=p=>p.reduce((v,a,i)=>{const b=p[(i+1)%p.length];return v+a[0]*b[1]-b[0]*a[1]},0)/2;
 export const ccw=p=>area(p)<0?[...p].reverse():p;
 export const center=p=>[p.reduce((n,v)=>n+v[0],0)/p.length,p.reduce((n,v)=>n+v[1],0)/p.length];
@@ -7,8 +7,8 @@ export function walls(points){
  const p=ccw(points);
  return p.map((a,i)=>{const b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);return {a,b,len,at:(u,y,d=.025)=>[a[0]+dx*u+dz/len*d,y,a[1]+dz*u-dx/len*d]}}).filter(w=>w.len>.12);
 }
-export function panel(w,u,width,y,h,color,depth=.025){
- let t=width/w.len/2;surfaceQuad(w.at(u-t,y,depth),w.at(u+t,y,depth),w.at(u+t,y+h,depth),w.at(u-t,y+h,depth),color);
+export function panel(w,u,width,y,h,color,depth=.025,material='plain'){
+ let t=width/w.len/2;withSurface(material,()=>surfaceQuad(w.at(u-t,y,depth),w.at(u+t,y,depth),w.at(u+t,y+h,depth),w.at(u-t,y+h,depth),color));
 }
 export function ledge(w,u,width,y,depth,col){
  const t=width/w.len/2,a=w.at(u-t,y,.018),b=w.at(u+t,y,.018),c=w.at(u+t,y,depth),d=w.at(u-t,y,depth);
@@ -17,7 +17,7 @@ export function ledge(w,u,width,y,depth,col){
 }
 export function glazed(w,u,width,y,h,frame='#f1eee3',glass='#526a78'){
  panel(w,u,width,y,h,frame,.026);
- panel(w,u,width*.83,y+h*.09,h*.82,glass,.045);
+ panel(w,u,width*.83,y+h*.09,h*.82,glass,.045,'glass');
  panel(w,u,width*.055,y+h*.09,h*.82,frame,.064);
 }
 export function roofline(p,h,color='#dedbd1'){

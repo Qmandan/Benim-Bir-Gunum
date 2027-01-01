@@ -1,4 +1,4 @@
-import {box,ball,strip} from '../../../engine/geometry.js';
+import {box,ball,strip,withSurface} from '../../../engine/geometry.js';
 import {data,citySegments,pointIn,isCity} from '../city-network.js';
 import {clearFixture} from './landmarks.js';
 import {center} from './facade.js';
@@ -11,8 +11,8 @@ export function parkTrees(){
   const minX=Math.max(data.bounds[0],Math.min(...xs)),maxX=Math.min(data.bounds[1],Math.max(...xs)),minZ=Math.max(data.bounds[2],Math.min(...zs)),maxZ=Math.min(data.bounds[3],Math.max(...zs));
   let local=0;for(let x=minX+2;x<maxX-1&&local<12;x+=6)for(let z=minZ+2;z<maxZ-1&&local<12;z+=6){
    if(!pointIn([x,z],p)||!clearFixture(x,z,1.1))continue;
-   box(x,.04,z,.18,1.6,.18,'#80694d');ball(x,1.83,z,.92,.85,.85,colors[(local+park.id)%4],7,4);
-   ball(x+.32,2.2,z-.12,.71,.66,.7,colors[(local+park.id+1)%4],7,4);
+   box(x,.04,z,.18,1.6,.18,'#80694d');withSurface('foliage',()=>ball(x,1.83,z,.92,.85,.85,colors[(local+park.id)%4],7,4));
+   withSurface('foliage',()=>ball(x+.32,2.2,z-.12,.71,.66,.7,colors[(local+park.id+1)%4],7,4));
    local++;count++;
   }
  }

@@ -10,6 +10,10 @@ import {VertexData} from '@babylonjs/core/Meshes/mesh.vertexData.js';
 import {Vector3} from '@babylonjs/core/Maths/math.vector.js';
 import {Color3,Color4} from '@babylonjs/core/Maths/math.color.js';
 import {StandardMaterial} from '@babylonjs/core/Materials/standardMaterial.js';
+import {PBRMaterial} from '@babylonjs/core/Materials/PBR/pbrMaterial.js';
+import {RawTexture} from '@babylonjs/core/Materials/Textures/rawTexture.js';
+import {Texture} from '@babylonjs/core/Materials/Textures/texture.js';
+import {surfaces,surfacePixels,surfaceUV,splitSurfaces} from '../../dist/src/engine/materials/surfaces.js';
 import {HemisphericLight} from '@babylonjs/core/Lights/hemisphericLight.js';
 import {DirectionalLight} from '@babylonjs/core/Lights/directionalLight.js';
 import '@babylonjs/core/Meshes/meshBuilder.js';
@@ -19,18 +23,19 @@ import '@babylonjs/core/Culling/ray.js';
 
 export const VERTICAL_FOV=2*Math.atan(1/1.28);
 export const cameraVector=(a)=>new Vector3(a[0],a[1],a[2]);
-export function convertVertexData(raw,first=0,last=raw.length){
-  const positions=[], colors=[], indices=[], normals=[];
+export function convertVertexData(raw,first=0,last=raw.length,surface='plain'){
+  const positions=[], colors=[], indices=[], normals=[],uvs=[];
   for(let i=first;i<last;i+=6){
     positions.push(raw[i],raw[i+1],raw[i+2]);
     colors.push(raw[i+3],raw[i+4],raw[i+5],1);
     indices.push(indices.length);
   }
+  for(let i=0;i<positions.length;i+=9){const p=[positions.slice(i,i+3),positions.slice(i+3,i+6),positions.slice(i+6,i+9)];for(const uv of surfaceUV(p,surface))uvs.push(...uv)}
   VertexData.ComputeNormals(positions,indices,normals,{useRightHandedSystem:true});
-  const data=new VertexData();data.positions=positions;data.colors=colors;data.indices=indices;data.normals=normals;
+  const data=new VertexData();data.positions=positions;data.colors=colors;data.indices=indices;data.normals=normals;data.uvs=uvs;
   return data;
 }
-export function createGameScene(engine,vertices){
+export function createGameScene(engine,vertices,surfaceKinds=[]){
   const scene=new Scene(engine);
   scene.useRightHandedSystem=true;
   scene.clearColor=new Color4(.66,.86,.94,1);
@@ -48,10 +53,28 @@ export function createGameScene(engine,vertices){
   mat.backFaceCulling=false;mat.twoSidedLighting=true;mat.diffuseColor=Color3.White();mat.specularColor=new Color3(.015,.015,.015);
   mat.emissiveColor=new Color3(.11,.11,.11);
   // Keep batches below WebGL1 16-bit mesh limits; models use the same adapter.
+  const materials=new Map([['plain',mat]]);
+  function materialFor(name){
+    if(materials.has(name))return materials.get(name);
+    const {rgba,normal,size}=surfacePixels(name),config=surfaces[name];
+    const m=new PBRMaterial('surface-'+name,scene);
+    m.albedoTexture=RawTexture.CreateRGBATexture(rgba,size,size,scene,true,false,Texture.TRILINEAR_SAMPLINGMODE);
+    m.albedoTexture.wrapU=Texture.WRAP_ADDRESSMODE;m.albedoTexture.wrapV=Texture.WRAP_ADDRESSMODE;
+    m.albedoTexture.anisotropicFilteringLevel=4;
+    if(name!=='glass'){
+      m.bumpTexture=RawTexture.CreateRGBATexture(normal,size,size,scene,true,false,Texture.TRILINEAR_SAMPLINGMODE);
+      m.bumpTexture.gammaSpace=false;m.bumpTexture.level=.48;
+    }
+    m.albedoColor=Color3.White();m.metallic=0;m.roughness=config.roughness;
+    m.backFaceCulling=false;m.twoSidedLighting=true;
+    m.emissiveColor=new Color3(.045,.045,.045);
+    m.environmentIntensity=.45;m.directIntensity=1.35;
+    materials.set(name,m);return m;
+  }
   const chunks=[];
   const stride=54000*6;
-  function buildMesh(name,raw,from=0,to=raw.length){let mesh=new Mesh(name,scene);convertVertexData(raw,from,to).applyToMesh(mesh);mesh.material=mat;mesh.isPickable=false;mesh.useVertexColors=true;return mesh}
-  for(let i=0;i<vertices.length;i+=stride){let mesh=buildMesh('neighborhood-'+i,vertices,i,Math.min(i+stride,vertices.length));mesh.freezeWorldMatrix();chunks.push(mesh)}
+  function buildMesh(name,raw,from=0,to=raw.length,surface='plain'){let mesh=new Mesh(name,scene);convertVertexData(raw,from,to,surface).applyToMesh(mesh);mesh.material=materialFor(surface);mesh.isPickable=false;mesh.useVertexColors=true;return mesh}
+  for(const group of splitSurfaces(vertices,surfaceKinds))for(let i=0;i<group.raw.length;i+=stride){let mesh=buildMesh('neighborhood-'+group.name+'-'+i,group.raw,i,Math.min(i+stride,group.raw.length),group.name);mesh.freezeWorldMatrix();chunks.push(mesh)}
   const pool=new Map();
   function update({eye,forward,sky,light,entities=[]}){
     camera.position.copyFrom(cameraVector(eye));camera.setTarget(camera.position.add(cameraVector(forward)));camera.upVector.set(0,1,0);
@@ -66,14 +89,14 @@ export function createGameScene(engine,vertices){
       obj.rotation.y=entry.yaw||0;obj.setEnabled(true);
     }
   }
-  return {scene,camera,chunks,update};
+  return {scene,camera,chunks,materials,update};
 }
-export function createBabylonRenderer(canvas,vertices){
+export function createBabylonRenderer(canvas,vertices,surfaceKinds=[]){
   if(!Engine.isSupported())return null;
   let engine;
   try{
     engine=new Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false,doNotHandleContextLost:false,powerPreference:'high-performance'},false);
-    let game=createGameScene(engine,vertices);
+    let game=createGameScene(engine,vertices,surfaceKinds);
     engine.setHardwareScalingLevel(1);
     return {
       software:false,mode:'babylon',scene:game.scene,

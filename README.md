@@ -2,7 +2,7 @@
 
 6 yaşındaki çocuklar için Türkçe, reklamsız, birinci şahıs açık dünya yaşam simülasyonu. Web öncelikli, dokunmatik ekran ve klavye ile oynanabilir. Gerçek para, reklam, ağ üzerinden çocuk verisi toplama veya yabancılarla mesajlaşma yok. Cihaz içi yerel kayıt kullanılır.
 
-## Oynanabilir özellikler (v0.5 — Bostanlı mimari detayları)
+## Oynanabilir özellikler (v0.6 — Gerçekçi yüzey malzemeleri)
 
 - Serbest yürüyüş ve etkileşim: ev, bağlantılı iç koridor, oda, banyo, mutfak, oturma odası.
 - Okulda matematik, harfler, resim çizme, okuma, öğretmen ve arkadaş seçenekleri.
@@ -15,6 +15,8 @@
 Bostanlı sürümünde özgün düşük poligonlu 3D geometri Babylon.js ile çizilir; WebGL desteklenmezse önceki çiziciler yedek olarak devreye girer. Körfez, sahil, bisiklet yolu, gün batımı terası, dere köprüsü ve vapur iskelesi mahalleye eklendi. Suat Taşer Tiyatrosu, Güzel Sanatlar Parkı / Park Kafe, 3M Migros, Mustafa Reşitpaşa İlkokulu ve Uluoğlu Pastanesi için gerçek kamusal konum verileri referans alındı. v0.4 ile gerçek OpenStreetMap yol çizgileri, 846 bina izi ve kıyı verisi çevrimdışı olarak 3B dünyaya aktarılır. Yükseklikler ve cepheler yaklaşık, iç mekânlar kurgusaldır. Oyun hedeflerine gerçek sokaklardan yürünür. Eşya etkileşimlerinin bir kısmı adım adım mini etkinlikler ve seçim panelleri olarak uygulanmıştır. Fotogerçekçi model, tam katı-cisim fiziği, iskelet animasyonu, serbest NPC sohbeti henüz yoktur. Babylon.js motor geçişi [docs/ENGINE_DECISION.md](docs/ENGINE_DECISION.md) içindedir.
 
 v0.5: gerçek bina izlerinde özgün balkon, pencere, giriş ve cephe detayları; ayrı Migros, Suat Taşer, okul ve iskele modelleri; park çevresinde ağaçlar, oyun alanı, yaklaşık kafe pavyonu ve sokak lambaları. Bu modeller tasarım referansına dayalı yaklaşık yorumlardır; gerçek yapıların birebir kopyası veya doğrulanmış iç planı değildir. [Mimari modüller](docs/CITY_MODELS.md).
+
+v0.6: özgün tekrarlanabilir sıva, asfalt, taş, kaldırım, çatı, cam, bitki örtüsü ve su dokuları. Babylon.js motorunda PBR yüzey malzemeleri ve normal haritaları, Canvas yedek motorunda yakın yüzeylere perspektif yaklaşık doku kaplama ve temsili cam ışıltısı eklenmiştir. [Malzeme sistemi](docs/SURFACE_MATERIALS.md). Henüz gerçek sokak fotoğrafı seviyesinde değildir.
 
 ## Yerel çalıştırma
 
@@ -38,6 +40,7 @@ Benim-Bir-Gunum/
 │       ├── main.js              # Koordinasyon, görsel oyun döngüsü
 │       ├── engine/
 │       │   ├── geometry.js      # 3D mesh veri modeli
+│       │   ├── materials/       # Doku üretimi, UV, Canvas yüzeyleri
 │       │   ├── renderer-loader.js # Babylon.js ve yedek motor seçimi
 │       │   ├── renderer.js      # WebGL yedek
 │       │   ├── software-renderer.js # Canvas yedek çizim
