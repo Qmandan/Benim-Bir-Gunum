@@ -111,3 +111,6 @@ Testler dünya geometrisi, istasyonlara erişim, jeton/sepet, ürün tüketimi, 
 
 ### v0.9 — Yaşayan Bostanlı
 Yaya ve araç animasyonları, örnek yaya geçitleri, park arkadaşları ve saate bağlı aydınlatma. Modül ayrıntıları: [NEIGHBORHOOD_LIFE.md](docs/NEIGHBORHOOD_LIFE.md).
+
+### v0.10 — Görsel gerçekçilik
+Cephe arketipleri, yeni vitrin/panjur/bitki ve sokak tabelaları, daha ayrıntılı insan ve araç modelleri. [Görsel motor notları](docs/VISUAL_REALISM.md).

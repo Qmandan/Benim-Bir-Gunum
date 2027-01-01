@@ -1,3 +1,4 @@
+import {urbanTree,plantedBed} from './vegetation.js';
 import {box,ball,strip,withSurface} from '../../../engine/geometry.js';
 import {data,citySegments,pointIn,isCity} from '../city-network.js';
 import {clearFixture} from './landmarks.js';
@@ -11,8 +12,7 @@ export function parkTrees(fixtures=[]){
   const minX=Math.max(data.bounds[0],Math.min(...xs)),maxX=Math.min(data.bounds[1],Math.max(...xs)),minZ=Math.max(data.bounds[2],Math.min(...zs)),maxZ=Math.min(data.bounds[3],Math.max(...zs));
   let local=0;for(let x=minX+2;x<maxX-1&&local<12;x+=6)for(let z=minZ+2;z<maxZ-1&&local<12;z+=6){
    if(!pointIn([x,z],p)||!clearFixture(x,z,1.1)||fixtures.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+1.2))continue;
-   box(x,.04,z,.18,1.6,.18,'#80694d');withSurface('foliage',()=>ball(x,1.83,z,.92,.85,.85,colors[(local+park.id)%4],7,4));
-   withSurface('foliage',()=>ball(x+.32,2.2,z-.12,.71,.66,.7,colors[(local+park.id+1)%4],7,4));
+   urbanTree(x,z,1.12,(local+park.id)%3);
    local++;count++;
   }
  }
@@ -31,8 +31,7 @@ export function streetDetails(fixtures=[]){
   if(trees<95&&s.cost>6&&s.a%3===0){
    for(const side of [-1,1]){const x=(s.pa[0]+s.pb[0])/2+ox*(s.width/2+1.0)*side,z=(s.pa[1]+s.pb[1])/2+oz*(s.width/2+1.0)*side;
     if(!clearFixture(x,z,.56)||fixtures.some(q=>Math.hypot(x-q.x,z-q.z)<q.r+.9)||planted.some(p=>Math.hypot(x-p[0],z-p[1])<4))continue;
-    box(x,.035,z,.48,.12,.48,'#afac96');box(x,.14,z,.13,1.35,.13,'#846b50');
-    withSurface('foliage',()=>ball(x,1.7,z,.72,.80,.68,colors[trees%4],8,5));planted.push([x,z]);trees++;break;
+    plantedBed(x,z,.28);urbanTree(x,z,.83,trees%3);planted.push([x,z]);trees++;break;
    }
   }
   // Low density street lights offset from the walking corridor.

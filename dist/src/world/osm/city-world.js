@@ -1,3 +1,4 @@
+import {buildStreetFurniture} from './models/street-furniture.js';
 import {buildCrossings} from '../life/traffic.js';
 import {box,polygon,strip,withSurface} from '../../engine/geometry.js';
 import {data,citySegments,cityBounds} from './city-network.js';
@@ -29,5 +30,5 @@ export function buildCity(){
  for(const way of data.tram)for(let i=1;i<way.length;i++){let a=way[i-1],b=way[i];if(a[0]>=l&&a[0]<=r&&a[1]>=t&&a[1]<=cityBounds[3]&&b[0]>=l&&b[0]<=r&&b[1]>=t&&b[1]<=cityBounds[3])strip(a,b,.22,.06,'#646e73')}
  // Source footprints retained, independent architectural model modules.
  for(const f of data.buildings){const p=clipPolygon(f.points);if(p.length<3)continue;const h=f.height*data.scale;if(!publicBuilding(f,p,h))apartment(f,p,h)}
- const fixtures=parkLayout();streetDetails(fixtures);parkTrees(fixtures);cafeAndPlayground(fixtures);
+ const fixtures=parkLayout();streetDetails(fixtures);parkTrees(fixtures);cafeAndPlayground(fixtures);buildStreetFurniture(fixtures);
 }

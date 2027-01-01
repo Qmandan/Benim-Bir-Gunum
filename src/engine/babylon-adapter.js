@@ -1,3 +1,4 @@
+import {spatialBatches,smoothNormals} from './mesh-batches.js';
 /**
  * Babylon.js adapter: translates the existing game-independent mesh format into
  * Babylon meshes and cameras. Navigation, inventory and simulations are independent.
@@ -13,7 +14,7 @@ import {StandardMaterial} from '@babylonjs/core/Materials/standardMaterial.js';
 import {PBRMaterial} from '@babylonjs/core/Materials/PBR/pbrMaterial.js';
 import {RawTexture} from '@babylonjs/core/Materials/Textures/rawTexture.js';
 import {Texture} from '@babylonjs/core/Materials/Textures/texture.js';
-import {surfaces,surfacePixels,surfaceUV,splitSurfaces} from '../../dist/src/engine/materials/surfaces.js';
+import {surfaces,surfacePixels,surfaceUV} from '../../dist/src/engine/materials/surfaces.js';
 import {HemisphericLight} from '@babylonjs/core/Lights/hemisphericLight.js';
 import {DirectionalLight} from '@babylonjs/core/Lights/directionalLight.js';
 import '@babylonjs/core/Meshes/meshBuilder.js';
@@ -23,7 +24,7 @@ import '@babylonjs/core/Culling/ray.js';
 
 export const VERTICAL_FOV=2*Math.atan(1/1.28);
 export const cameraVector=(a)=>new Vector3(a[0],a[1],a[2]);
-export function convertVertexData(raw,first=0,last=raw.length,surface='plain'){
+export function convertVertexData(raw,first=0,last=raw.length,surface='plain',smooth=false){
   const positions=[], colors=[], indices=[], normals=[],uvs=[];
   for(let i=first;i<last;i+=6){
     positions.push(raw[i],raw[i+1],raw[i+2]);
@@ -31,7 +32,7 @@ export function convertVertexData(raw,first=0,last=raw.length,surface='plain'){
     indices.push(indices.length);
   }
   for(let i=0;i<positions.length;i+=9){const p=[positions.slice(i,i+3),positions.slice(i+3,i+6),positions.slice(i+6,i+9)];for(const uv of surfaceUV(p,surface))uvs.push(...uv)}
-  VertexData.ComputeNormals(positions,indices,normals,{useRightHandedSystem:true});
+  VertexData.ComputeNormals(positions,indices,normals,{useRightHandedSystem:true});if(smooth)smoothNormals(positions,normals);
   const data=new VertexData();data.positions=positions;data.colors=colors;data.indices=indices;data.normals=normals;data.uvs=uvs;
   return data;
 }
@@ -73,8 +74,8 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
   }
   const chunks=[];
   const stride=54000*6;
-  function buildMesh(name,raw,from=0,to=raw.length,surface='plain'){let mesh=new Mesh(name,scene);convertVertexData(raw,from,to,surface).applyToMesh(mesh);mesh.material=materialFor(surface);mesh.isPickable=false;mesh.useVertexColors=true;return mesh}
-  for(const group of splitSurfaces(vertices,surfaceKinds))for(let i=0;i<group.raw.length;i+=stride){let mesh=buildMesh('neighborhood-'+group.name+'-'+i,group.raw,i,Math.min(i+stride,group.raw.length),group.name);mesh.freezeWorldMatrix();chunks.push(mesh)}
+  function buildMesh(name,raw,from=0,to=raw.length,surface='plain',smooth=false){let mesh=new Mesh(name,scene);convertVertexData(raw,from,to,surface,smooth).applyToMesh(mesh);mesh.material=materialFor(surface);mesh.isPickable=false;mesh.useVertexColors=true;return mesh}
+  for(const group of spatialBatches(vertices,surfaceKinds))for(let i=0;i<group.raw.length;i+=stride){let mesh=buildMesh('neighborhood-'+group.name+'-'+group.tile+'-'+i,group.raw,i,Math.min(i+stride,group.raw.length),group.name);mesh.freezeWorldMatrix();chunks.push(mesh)}
   const pool=new Map();
   function update({eye,forward,sky,light,sunDirection,sunColor,entities=[]}){
     camera.position.copyFrom(cameraVector(eye));camera.setTarget(camera.position.add(cameraVector(forward)));camera.upVector.set(0,1,0);
@@ -84,7 +85,7 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
     for(let entry of entities){
       let i=counters.get(entry.mesh)||0;counters.set(entry.mesh,i+1);
       let list=pool.get(entry.mesh);if(!list){list=[];pool.set(entry.mesh,list)}
-      let obj=list[i];if(!obj){obj=buildMesh('moving-object-'+pool.size+'-'+i,entry.mesh.vertices);list.push(obj)}
+      let obj=list[i];if(!obj){obj=buildMesh('moving-object-'+pool.size+'-'+i,entry.mesh.vertices,0,entry.mesh.vertices.length,'plain',entry.mesh.smooth);list.push(obj)}
       obj.position.set(entry.x,entry.y||0,entry.z);
       obj.rotation.y=entry.yaw||0;obj.setEnabled(true);
     }
