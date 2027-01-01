@@ -26,3 +26,23 @@ Kıyı prototipi, gerçek mekânların göreli kuzey/güney ve doğu/batı konum
 
 Kişisel ev adresi, gerçek öğrenciler veya özel kişi verisi bu depoda yer almaz. Ev generik bir oyun alanıdır.
 Sonraki adım: OpenStreetMap'ten lisansına uygun gerçek yol, bina sınırı ve kıyı geometrisi verisini içe aktarma, yaya rotaları ve yol geçişlerini yeniden oluşturma; ardından halkın erişimine açık cephelerden özgün 3D modeller.
+
+## v0.4 — Gerçek OSM coğrafyası
+
+2027-01-01 tarihinde OpenStreetMap API üzerinden indirilen Bostanlı kesiti: 27.092,38.450,27.105,38.460. Yaklaşık 1.13 × 1.11 km, WGS84 yerel düzlemde 0.5 oyun birimi/metre. 272 uygun yol çizgisi, 846 bina izi, 16 yeşil alan, kıyı, dere ve tramvay çizgileri. Oyun ağına bağlanan 778 düğüm ve 938 kenar. Harita yolu ve bina izleri açık kaynak verisinden gelir; mevcut bina yükseklikleri varsa kullanılır, diğer yükseklikler, cepheler, yol genişlikleri ve zemin yükseklikleri tahminidir. 14 oyun hedefi en yakın bağlı, bina dışında kalan yaya noktalarına bağlanır. Gerçek özel ikamet adresleri ve kullanıcı konumu depoya alınmadı.
+
+- scripts/import-osm.py: OSM XML → filtrelenmiş çevrimdışı veri; kişisel adres ve katkıcı metadatasını çıkarır.
+- dist/src/world/osm/bostanli-data.js: ODbL 1.0 türetilmiş veri. Lisans: aynı dizindeki OSM-LICENSE.md. https://www.openstreetmap.org/copyright
+- city-network.js: yol grafiği, yürünebilir koridorlar, bina çarpışması ve rota.
+- city-world.js: gerçek polygonlardan prosedürel 3B dünya; oyun için sadeleştirilmiş cepheler.
+- city-places.js: gerçek kamusal konumlar, kurgusal ev ve hayvan merkezi; mevcut iç mekânların giriş/çıkış bağlantıları.
+- dist/src/ui/city-map.js: aynı OSM verisinden etkileşimli üstten harita.
+
+Ev, okul, market, çocuk parkı ve hayvan merkezi önceki kurgusal iç mekânlara kapı geçişiyle bağlanır. Mahallede yürüyüş, gerçek yol ağına göre yapılır. Canlı araç trafiği, bina fotoğraflarından modellenmiş cepheler ve gerçek iç mekânlar henüz yoktur. Oyun coğrafya verisini yerel paketten kullanır; çocuğun cihazından konum veya harita API isteği yapılmaz.
+
+Yeniden veri üretmek (geliştirici tarafından):
+```sh
+curl -L 'https://api.openstreetmap.org/api/0.6/map?bbox=27.092,38.450,27.105,38.460' -o bostanli.osm
+python scripts/import-osm.py bostanli.osm
+npm test
+```

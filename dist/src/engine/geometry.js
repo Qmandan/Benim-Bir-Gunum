@@ -11,3 +11,38 @@ export {box,ball,cyl,rug};
 
 export function addSolid(a,b,l,r){solids.push([a+offset[0],b+offset[0],l+offset[2],r+offset[2]])}
 export function mesh(fn){const v=V.length,f=faces.length,s=solids.length;fn();const result={vertices:new Float32Array(V.slice(v)),faces:faces.slice(f)};V.length=v;faces.length=f;solids.length=s;return result}
+
+// Ear-clipping of simple, potentially concave GIS outlines.
+export function triangulate(points){
+ let p=points.filter((v,i)=>i===0||Math.hypot(v[0]-points[i-1][0],v[1]-points[i-1][1])>1e-5);
+ if(p.length>2&&Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])<1e-5)p.pop();
+ let cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ let area=p.reduce((s,a,i)=>{let b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0);
+ if(area<0)p.reverse();let ids=p.map((_,i)=>i),out=[];
+ let inside=(q,a,b,c)=>cross(a,b,q)>=-1e-8&&cross(b,c,q)>=-1e-8&&cross(c,a,q)>=-1e-8;
+ for(let attempts=0;ids.length>3&&attempts<p.length*p.length;attempts++){
+  let found=false;for(let i=0;i<ids.length;i++){let a=ids[(i+ids.length-1)%ids.length],b=ids[i],c=ids[(i+1)%ids.length];
+   if(Math.abs(cross(p[a],p[b],p[c]))<1e-7){ids.splice(i,1);found=true;break}
+   if(cross(p[a],p[b],p[c])<=0||ids.some(q=>q!==a&&q!==b&&q!==c&&inside(p[q],p[a],p[b],p[c])))continue;
+   out.push([p[a],p[b],p[c]]);ids.splice(i,1);found=true;break;
+  }if(!found)break;
+ }
+ if(ids.length===3)out.push(ids.map(i=>p[i]));return out;
+}
+export function polygon(points,y,color){for(const t of triangulate(points))tri(...t.map(([x,z])=>[x,y,z]),color)}
+export function prism(points,height,color,roof='#c9c7bc'){
+ polygon(points,height,roof);
+ for(let i=0;i<points.length;i++){let [x,z]=points[i],[u,v]=points[(i+1)%points.length];if(Math.hypot(x-u,z-v)<.01)continue;
+  quad([x,0,z],[u,0,v],[u,height,v],[x,height,z],color,.87+.13*(i%3)/2);
+ }
+}
+export function strip(a,b,width,y,color){
+ let dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz);if(d<.001)return;
+ let x=-dz/d*width/2,z=dx/d*width/2;
+ quad([a[0]+x,y,a[1]+z],[b[0]+x,y,b[1]+z],[b[0]-x,y,b[1]-z],[a[0]-x,y,a[1]-z],color);
+}
+export function facadePane(a,b,u,width,y,h,col){
+ const dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz);if(d<.001)return;
+ const x=a[0]+dx*u,z=a[1]+dz*u,ox=dz/d*.015,oz=-dx/d*.015,wx=dx/d*width/2,wz=dz/d*width/2;
+ quad([x-wx+ox,y,z-wz+oz],[x+wx+ox,y,z+wz+oz],[x+wx+ox,y+h,z+wz+oz],[x-wx+ox,y+h,z-wz+oz],col);
+}

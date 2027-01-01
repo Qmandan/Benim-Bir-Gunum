@@ -3,6 +3,10 @@ export function softwareRenderer(canvas){
 const ctx=canvas.getContext('2d',{alpha:false});
 if(!ctx){document.getElementById('error').hidden=false;throw Error('No canvas support')}
 let last=0;
+// Static spatial culling: only draw nearby geometry in the larger GIS world.
+const tiles=new Map(),cell=25;
+for(const face of faces){let xs=face.p.map(p=>p[0]),zs=face.p.map(p=>p[2]);for(let i=Math.floor(Math.min(...xs)/cell);i<=Math.floor(Math.max(...xs)/cell);i++)for(let j=Math.floor(Math.min(...zs)/cell);j<=Math.floor(Math.max(...zs)/cell);j++){let k=i+','+j;if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(face)}}
+function visibleFaces(eye){let set=new Set();for(let i=Math.floor((eye[0]-70)/cell);i<=Math.floor((eye[0]+70)/cell);i++)for(let j=Math.floor((eye[2]-70)/cell);j<=Math.floor((eye[2]+70)/cell);j++)for(let f of tiles.get(i+','+j)||[])set.add(f);return set}
 return {software:true,resize(){},draw({eye,right,forward,up,aspect,sky,light,entities=[]}){
 const now=performance.now();if(now-last<45)return;last=now;
 const w=canvas.width,h=canvas.height,f=h*.64,near=.08;
@@ -10,7 +14,7 @@ const rgb=a=>'rgb('+a.map(v=>Math.round(Math.min(1,Math.max(0,v))*255)).join(','
 ctx.fillStyle=rgb(sky);ctx.fillRect(0,0,w,h);
 let items=[];
 const dynamic=entities.flatMap(e=>{let a=e.yaw||0,c=Math.cos(a),s=Math.sin(a);return e.mesh.faces.map(face=>({k:face.k,p:face.p.map(([x,y,z])=>[x*c+z*s+e.x,y+(e.y||0),-x*s+z*c+e.z])}))});
-for(const face of [...faces,...dynamic]){
+for(const face of [...visibleFaces(eye),...dynamic]){
 let poly=[], min=Infinity,max=-Infinity,depth=0;
 for(const p of face.p){let x=p[0]-eye[0],y=p[1]-eye[1],z=p[2]-eye[2];let q=[x*right[0]+y*right[1]+z*right[2],x*up[0]+y*up[1]+z*up[2],x*forward[0]+y*forward[1]+z*forward[2]];poly.push(q);min=Math.min(min,q[2]);max=Math.max(max,q[2]);depth+=q[2]}
 if(max<near||min>65)continue;
