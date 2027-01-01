@@ -2,7 +2,7 @@
 
 6 yaşındaki çocuklar için Türkçe, reklamsız, birinci şahıs açık dünya yaşam simülasyonu. Web öncelikli, dokunmatik ekran ve klavye ile oynanabilir. Gerçek para, reklam, ağ üzerinden çocuk verisi toplama veya yabancılarla mesajlaşma yok. Cihaz içi yerel kayıt kullanılır.
 
-## Oynanabilir özellikler (v0.7 — Kamusal yapıların mimari detayları)
+## Oynanabilir özellikler (v0.8 — İç mekânlar ve Park Kafe)
 
 - Serbest yürüyüş ve etkileşim: ev, bağlantılı iç koridor, oda, banyo, mutfak, oturma odası.
 - Okulda matematik, harfler, resim çizme, okuma, öğretmen ve arkadaş seçenekleri.
@@ -19,6 +19,8 @@ v0.5: gerçek bina izlerinde özgün balkon, pencere, giriş ve cephe detayları
 v0.6: özgün tekrarlanabilir sıva, asfalt, taş, kaldırım, çatı, cam, bitki örtüsü ve su dokuları. Babylon.js motorunda PBR yüzey malzemeleri ve normal haritaları, Canvas yedek motorunda yakın yüzeylere perspektif yaklaşık doku kaplama ve temsili cam ışıltısı eklenmiştir. [Malzeme sistemi](docs/SURFACE_MATERIALS.md). Henüz gerçek sokak fotoğrafı seviyesinde değildir.
 
 v0.7: Migros, Suat Taşer, okul, iskele ve Park Kafe ayrı özgün model modülleri; kamusal yol yönüne göre apartman cepheleri, balkon, vitrin, pavyon, fıskiye, oyun alanı ve çevre donatıları. Dışarıdan bak seçeneği ile hedef yapıya dönülebilir. [Mimari modeller](docs/LANDMARK_MODELS.md).
+
+v0.8: ev, okul ve market iç mekânlarına ahşap, seramik, kumaş, metal malzemeleri ve eşyalar; ayrı Park Kafe iç mekânı, tezgâh ve masa etkinlikleri; mevcut rotalar ve yerel kayıt korunur. [İç mekân modülleri](docs/INTERIOR_MODELS.md).
 
 ## Yerel çalıştırma
 

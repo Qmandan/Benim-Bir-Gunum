@@ -44,6 +44,8 @@ station('theatre','Suat Taşer Tiyatrosu',54,31.2,'Suat Taşer Tiyatrosu','🎭'
 station('square','Meydan',46,24.1,'Tiyatro yanı meydan','⛲',[A('squarewalk','🚶','Meydanda dolaş',{delta:[-2,0,8,0]})]),
 station('parkcafe','Park Kafe',34,21.1,'Park Kafe','☕',[choice('cafesnack','🍹','Ailemle kafede mola ver',['Su iç','Meyve suyu iç','Sandviç ye'],{delta:[6,15,8,0]})]),
 station('bakery','Pastane',80.5,19,'Uluoğlu Pastanesi','🧁',[choice('bakeryvisit','🧁','Ailemle pastaneye uğra',['Ekler seç','Pasta seç','Simit seç'],{delta:[4,12,8,0]})]),
+station('cafe-counter','Park Kafe · İç mekân',80,-10.65,'Kafe tezgâhı','🍹',[choice('cafe-order','🍹','Ailemle içecek seç',['Su','Ayran','Meyve suyu'],{delta:[5,10,8,0],minutes:6})]),
+station('cafe-table','Park Kafe · İç mekân',77.65,-7.45,'Kafe masası','☕',[choice('cafe-table-snack','🥪','Ailemle mola ver',['Sandviç ye','Su iç','Birlikte sohbet et'],{delta:[10,16,10,0],minutes:12}),A('cafe-play','🎨','Masada resim çiz',{special:'draw'})]),
 station('cyclelane','Sahil bisiklet yolu',12,26.6,'Sahil bisiklet yolu','🚲',[A('bikelane','🚲','Bisiklet güvenliğini öğren',{steps:['Kaskımı takarım','Yaya yolundan ayrılırım','Çevreme dikkat ederim'],delta:[0,0,6,0]})])
 
 ];

@@ -30,7 +30,7 @@ function stopAuto(){auto=[];destination=null;$('guide').textContent='📍 Yakın
 function transfer(px,pz){if(riding)dismount();x=px;z=pz;pitch=0;if(isCity(px,pz)&&!isCity(state.bike.x,state.bike.z))state.bike={x:px,z:pz};if(state.pet)spawnPet();stopAuto();save();updateHUD()}
 function faceExterior(p){const view=exteriorLook(p,x,z);if(view){yaw=view.yaw;pitch=view.pitch;save()}}
 function exitToCity(){if(isCity(x,z))return;let p=cityById(legacyArea(x,z));transfer(p.x,p.z);faceExterior(p);toast('Bostanlı sokaklarındasın!')}
-function enterInterior(id,goal=null){let p=legacyById(id);if(!p)return;transfer(...(interiorSpawn[id]||[p.x,p.z]));close();toast(p.label+' · iç mekân');if(goal)go(goal,true)}
+function enterInterior(id,goal=null){let p=legacyById(id);if(!p)return;transfer(...(interiorSpawn[id]||[p.x,p.z]));yaw=0;pitch=0;close();toast(p.label+' · iç mekân');if(goal)go(goal,true)}
 function go(target,legacyOnly=false){
  close();stopAuto();
  if(!legacyOnly&&!target.city&&landmarks.some(l=>l.id===target.id))target=cityById(target.id);

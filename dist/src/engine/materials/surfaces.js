@@ -3,7 +3,9 @@ export const surfaces=Object.freeze({
  plain:{tile:1,roughness:.9}, plaster:{tile:1.4,roughness:.91}, asphalt:{tile:1.0,roughness:.94},
  paving:{tile:1.2,roughness:.85}, stone:{tile:1.0,roughness:.82}, glass:{tile:1,roughness:.16},
  roof:{tile:1.4,roughness:.87}, grass:{tile:1.2,roughness:.97}, foliage:{tile:.7,roughness:.96},
- water:{tile:2,roughness:.26}, earth:{tile:1.6,roughness:.98}
+ water:{tile:2,roughness:.26}, earth:{tile:1.6,roughness:.98},
+ wood:{tile:1.15,roughness:.68}, ceramic:{tile:1.2,roughness:.32}, textile:{tile:.45,roughness:.97},
+ paint:{tile:1.4,roughness:.86}, steel:{tile:.7,roughness:.26}, laminate:{tile:.65,roughness:.48}
 });
 export const surfaceNames=Object.keys(surfaces);
 const clamp=x=>Math.max(0,Math.min(255,Math.round(x)));
@@ -19,6 +21,20 @@ export function surfacePixels(name,size=128){
    const rows=name==='paving'?6:4,cols=name==='paving'?4:3,ry=v*rows,row=Math.floor(ry),rx=u*cols+(row%2)*.5,fy=ry%1,fx=rx%1,edge=Math.min(fy,1-fy,fx,1-fx);
    let block=hash(Math.floor(rx)%cols,row,3);if(edge<.035){k=132+detail*20;h=.23}else if(edge<.065){k=183+detail*20;h=.47}else{k=216+block*28+(detail-.5)*21+cloud*7;h=.68+detail*.08}
   }
+  if(name==='wood'){
+   const rows=6,row=Math.floor(v*rows),yIn=(v*rows)%1,xIn=(u+(row%2)*.5)%1;
+   const seam=yIn<.028||yIn>.972||xIn<.009||xIn>.991;
+   const grain=Math.sin((v*63+smooth(u*4,v*4,4,9)*1.7)*Math.PI*2);
+   k=seam?150:219+hash(0,row,5)*22+grain*7+(detail-.5)*9;h=seam?.28:.55+grain*.06;r=1.035;g=.99;b=.95;
+  }
+  if(name==='ceramic'){
+   const a=(u*4)%1,bx=(v*4)%1,edge=Math.min(a,1-a,bx,1-bx);
+   k=edge<.025?164:235+cloud*12+(detail-.5)*5;h=edge<.025?.28:.68;
+  }
+  if(name==='textile'){const weave=(Math.sin(u*42*Math.PI*2)*Math.sin(v*42*Math.PI*2));k=216+weave*14+detail*15;h=.5+weave*.15;}
+  if(name==='paint'){k=237+cloud*8+(detail-.5)*11;h=.5+detail*.07}
+  if(name==='steel'){k=191+40*Math.sin(v*Math.PI)+detail*12;h=.5+(detail-.5)*.045;r=.98;g=1;b=1.04;}
+  if(name==='laminate'){k=230+cloud*12+(detail-.5)*8;h=.5+cloud*.04}
   if(name==='roof'){let seam=Math.min((u*8)%1,1-(u*8)%1);k=seam<.045?152:207+cloud*25+(detail-.5)*21;h=seam<.045?.3:.6+detail*.1}
   if(name==='grass'||name==='foliage'){k=145+cloud*53+detail*48;h=cloud*.55+detail*.4;r=.92;g=1.05;b=.89;}
   if(name==='earth'){k=197+cloud*24+detail*25;h=.25+detail*.25+cloud*.2}

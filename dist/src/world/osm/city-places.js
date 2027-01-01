@@ -30,19 +30,20 @@ export function exteriorLook(place,x,z){
  if(!Number.isFinite(distance)||distance<.15)return null;
  return {yaw:Math.atan2(tx-x,-(tz-z)),pitch:Math.min(.16,Math.max(-.10,Math.atan2(place.id==='theatre'?1.1:place.id==='market'?1.25:.15,distance)))};
 }
-const portalIds=new Set(['home','school','market','park','pets']);
+const portalIds=new Set(['home','school','market','park','pets','cafe']);
 const stationIds={coast:'coast',sunset:'sunset',bridge:'bridge',ferry:'ferry',cycle:'cyclelane',theatre:'theatre',square:'square',cafe:'parkcafe',bakery:'bakery'};
 export const cityPlaces=landmarks.map(l=>{
  const [x,z]=nearestPublicNode(...base[l.id]);
  const [featureX,featureZ]=base[l.id];
- const actions=portalIds.has(l.id)?[{id:'enter-'+l.id,name:{home:'Evime gir',school:'Okula gir',market:'Markete gir',park:'Çocuk parkına gir',pets:'Hayvan dostları merkezine gir'}[l.id],icon:'🚪',special:'enter',portal:l.id}]:stations.find(s=>s.id===stationIds[l.id])?.actions||[];
+ const actions=portalIds.has(l.id)?[{id:'enter-'+l.id,name:{home:'Evime gir',school:'Okula gir',market:'Markete gir',park:'Çocuk parkına gir',pets:'Hayvan dostları merkezine gir',cafe:'Kafenin içine gir'}[l.id],icon:'🚪',special:'enter',portal:l.id}]:stations.find(s=>s.id===stationIds[l.id])?.actions||[];
+ if(l.id==='cafe')actions.push(...(stations.find(s=>s.id==='parkcafe')?.actions||[]));
  return {...l,x,z,featureX,featureZ,portal:portalIds.has(l.id)?l.id:null,region:'Bostanlı',actions,city:true};
 });
 export const cityById=id=>cityPlaces.find(p=>p.id===id);
 export const legacyById=id=>landmarks.find(p=>p.id===id);
-export function legacyArea(x,z){if(x>45&&x<59&&z>-18&&z<-5)return 'market';if(x>52&&x<65&&z>-1&&z<12)return 'school';if(x>33&&x<52&&z>8&&z<24)return 'park';if(x>-4&&x<6&&z>8&&z<18)return 'pets';return 'home'}
+export function legacyArea(x,z){if(x>74&&x<85&&z>-13&&z<-4)return 'cafe';if(x>45&&x<59&&z>-18&&z<-5)return 'market';if(x>52&&x<65&&z>-1&&z<12)return 'school';if(x>33&&x<52&&z>8&&z<24)return 'park';if(x>-4&&x<6&&z>8&&z<18)return 'pets';return 'home'}
 
-export const interiorSpawn={home:[0,-2.5],school:[58,9.2],market:[52,-7.3],park:[34.8,14],pets:[1,15]};
+export const interiorSpawn={home:[0,-2.5],school:[58,9.2],market:[52,-7.3],park:[34.8,14],pets:[1,15],cafe:[80,-5.4]};
 export const homeAreas=[
  {id:'neighborhood',label:'Mahalle içi',point:base.home},
  {id:'bakery',label:'Pastane çevresi',point:geo(38.45585,27.1028)},
