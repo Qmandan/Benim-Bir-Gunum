@@ -1,3 +1,85 @@
 # Benim Bir Günüm
 
-Çocuklar için özgün yaşam simülasyonu. Modüler kaynak kodu hazırlanıyor.
+6 yaşındaki çocuklar için Türkçe, reklamsız, birinci şahıs açık dünya yaşam simülasyonu. Web öncelikli, dokunmatik ekran ve klavye ile oynanabilir. Gerçek para, reklam, ağ üzerinden çocuk verisi toplama veya yabancılarla mesajlaşma yok. Cihaz içi yerel kayıt kullanılır.
+
+## Oynanabilir özellikler (v0.2)
+
+- Serbest yürüyüş ve etkileşim: ev, bağlantılı iç koridor, oda, banyo, mutfak, oturma odası.
+- Okulda matematik, harfler, resim çizme, okuma, öğretmen ve arkadaş seçenekleri.
+- Markette reyonlardan ürün seçme, oyun jetonuyla ödeme ve eve götürülen ürünleri tüketme.
+- Parkta arkadaşlar, kum havuzu, salıncak, kaydırak ve hareketli top.
+- Mahalle haritası ve yürüyerek yönlendirme, bisiklete binme ve inme.
+- Kedi veya köpek sahiplenme, hareketli takip eden hayvan, mama, su, oyun ve dinlenme ihtiyaçları.
+- Gün boyunca ilerleyen saat, ihtiyaçlar, günlük, uyku ve yeni güne geçiş.
+
+İlk prototip özgün düşük poligonlu 3D geometri ve kendi basit grafik motoruyla çalışır. Eşya etkileşimlerinin bir kısmı adım adım mini etkinlikler ve seçim panelleri olarak uygulanmıştır. Fotogerçekçi model, tam katı-cisim fiziği, iskelet animasyonu, serbest NPC sohbeti henüz yoktur. Babylon.js / PlayCanvas değerlendirmesi [docs/ENGINE_DECISION.md](docs/ENGINE_DECISION.md) içindedir.
+
+## Yerel çalıştırma
+
+```bash
+python -m http.server 8000 --directory dist
+```
+
+Tarayıcıda http://localhost:8000 açın. HTML dosyasını doğrudan çift tıklamayın; ES modülleri için HTTP sunucusu gereklidir.
+
+## Proje ağacı
+
+```
+Benim-Bir-Gunum/
+├── dist/                       # Web yayın kökü
+│   ├── index.html
+│   ├── style.css
+│   └── src/
+│       ├── main.js              # Koordinasyon, görsel oyun döngüsü
+│       ├── engine/
+│       │   ├── geometry.js      # 3D mesh veri modeli
+│       │   ├── renderer.js      # WebGL
+│       │   ├── software-renderer.js # Canvas yedek çizim
+│       │   └── navigation.js    # Çarpışma ve rota
+│       ├── world/
+│       │   ├── world.js         # Bölgeleri birleştirir
+│       │   ├── props.js         # Ortak modeller
+│       │   ├── home.js
+│       │   ├── school.js
+│       │   ├── park.js
+│       │   ├── neighborhood.js
+│       │   ├── market.js
+│       │   ├── pet-center.js
+│       │   ├── animals.js
+│       │   └── bicycle.js
+│       ├── gameplay/
+│       │   ├── simulation.js    # Saat, ihtiyaç, kayıt, günlük
+│       │   ├── activities.js    # Etkileşim noktaları ve etkinlik verileri
+│       │   ├── experiences.js   # Mini etkinlik akışları
+│       │   ├── shopping.js      # Sepet, ürün, oyun jetonları
+│       │   ├── pet.js           # Hayvan bakımı
+│       │   └── tasks.js         # V1 eski sıralı görev verileri (arşiv)
+│       ├── input/controls.js
+│       └── ui/
+│           ├── panels.js
+│           └── feedback.js
+├── tests/
+│   ├── navigation.test.js
+│   └── simulation.test.js
+├── docs/ENGINE_DECISION.md
+├── .github/workflows/
+├── package.json
+└── README.md
+```
+
+## Geliştirme yöntemi
+
+- Her büyük özellik için ayrı branch açın. Dünya, etkileşim/oyun mantığı, grafik ve kontrolleri birbirinden ayrı tutun.
+- Hedef koordinatlarıyla ilgili nesneyi aynı anda güncelleyin; npm test ile tüm hedeflere erişim doğrulanır.
+- Grafik motoru değiştirilirken shopping.js, pet.js, simulation.js ve activities.js gibi saf mantık modüllerini koruyun.
+- Önce web sürümü ve hedefli testler, sonra kullanıcı onayı. APK yalnızca açık onay sonrası.
+- Pages için Repository Settings > Pages > Source: GitHub Actions seçin. Yayın iş akışında test ön koşuldur. Pages ilk kez kullanıcı tarafından etkinleştirilebilir.
+- Dış bağımlılık eklerken sürüm sabitleyin, lisansını depo içinde belgeleyin ve mobil performansı ölçün.
+
+## Test
+
+```bash
+npm test
+```
+
+Testler dünya geometrisi, istasyonlara erişim, jeton/sepet, ürün tüketimi, hayvan bakımı ve günlük ilerlemeyi doğrular.

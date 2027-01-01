@@ -1,0 +1,21 @@
+export const tasks=[
+['07:00','🛏️','Yatağını topla','Günaydın! Yatağına yaklaş ve battaniyeni düzelt.',-9,-10.4,'Yatağı topla','Yatağın çok güzel oldu!',[0,0,4,0]],
+['07:10','🪥','Dişlerini fırçala','Banyodaki lavaboya git. Dişlerimize iyi bakalım!',-2.5,-10.55,'Fırçala','Mis gibi temiz dişler!',[0,0,2,15],['Diş macunu sür','Dişlerini nazikçe fırçala','Ağzını çalkala']],
+['07:15','💧','Yüzünü yıka','Lavaboda yüzünü suyla yıka.',-2.5,-10.55,'Yıka','Ne güzel ferahladın!',[2,0,3,10]],
+['07:25','👕','Bugün ne giysem?','Odandaki dolaba git ve kıyafetini seç.',-5.1,-5.25,'Kıyafet seç','Okula hazırsın!',[0,0,6,3],['🌈 Renkli tişört','🌻 Sarı elbise','💜 Mor tulum']],
+['07:35','🥣','Kahvaltı vakti','Mutfaktaki masaya git ve kahvaltını seç.',6.5,-7.45,'Kahvaltı yap','Afiyet olsun!',[18,35,8,0],['🍳 Yumurta ve ekmek','🍓 Yoğurt ve meyve','🧀 Peynir ve domates']],
+['07:45','🥛','Su iç','Masanın yanındaki bardaktan su iç.',10.1,-6.5,'Su iç','Oh, ne güzel!',[5,5,5,0]],
+['08:00','👩','Anneyle konuş','Mutfakta annene yaklaş ve günaydın de.',10.5,-6.65,'Konuş','Anne: Seni seviyorum, güzel bir gün olsun!',[0,0,10,0],['Günaydın anne!','Sana yardım edebilir miyim?','Bugün okulda çok eğleneceğim!']],
+['08:30','🏫','Okula git','Dışarı çık ve okulun girişine kadar yürü.',22,-1.0,'Okula gir','Okula hoş geldin!',[-3,-4,6,0]],
+['09:00','👩‍🏫','Öğretmenine selam ver','Sınıfta öğretmenine yaklaş.',24.3,-9.45,'Selam ver','Öğretmen: Günaydın, hoş geldin!',[0,0,7,0]],
+['10:00','📚','Ders zamanı','Sırana git. Öğretmeninin küçük sorusunu cevapla.',17.45,-7.8,'Ders yap','Harika, öğrenmek çok güzel!',[-5,-5,8,0],['🍎 Elma','🐶 Köpek','🚗 Araba'],'Hangisi bir meyvedir?',0],
+['11:00','🤝','Arkadaşınla tanış','Sınıftaki arkadaşına yaklaş.',26.65,-4.5,'Konuş','Arkadaşın: Merhaba! Birlikte oynayalım.',[0,0,12,0],['Merhaba, nasılsın?','Birlikte oynayalım mı?','Seninle tanıştığıma sevindim!']],
+['12:30','🍽️','Evde öğle yemeği','Mutfaktaki masaya dön. Öğle yemeği vakti!',6.5,-7.45,'Yemek ye','Afiyet olsun, şimdi oyun zamanı!',[15,30,7,0],['🍲 Çorba','🍝 Makarna','🥙 Sebzeli sandviç']],
+['15:30','🏖️','Kumdan kale yap','Parkta kum havuzuna git.',11,10.0,'Kale yap','Harika bir kum kalesi!',[-8,-5,18,-10],['🏰 Kuleli kale','🏖️ Kumdan dağ','⭐ Yıldız şekli']],
+['16:00','🛝','Parkta oyun','Salıncaklara yaklaş ve oyna.',18.5,13.0,'Sallan','Ne kadar eğlenceli!',[-9,-4,18,-4]],
+['16:20','⚽','Birlikte top oyna','Parkta arkadaşına yaklaş.',13.5,16.2,'Top oyna','Birlikte oyun oynamak çok güzel!',[-10,-4,15,-3],['Topu arkadaşıma at','Sırayla oynayalım','Arkadaşıma teşekkür et']],
+['18:30','👨','Ailenle vakit geçir','Eve dön, oturma odasında babanla konuş.',-6.2,9.9,'Konuş','Baba: Bugün neler yaptığını anlatsana!',[10,0,12,0],['Okulda yeni şeyler öğrendim!','Parkta arkadaşlarımla oynadım!','Bugün çok güzel bir gündü!']],
+['20:00','🛁','Banyo zamanı','Banyodaki küvetin yanına git ve temizlen.',1.1,-10.3,'Banyo yap','Tertemiz oldun!',[4,0,6,35]],
+['20:30','🌙','Pijamalarını giy','Odandaki dolaba dön. Uykuya hazırlan!',-5.1,-5.25,'Pijama seç','Yumuşacık pijamalar giydin.',[0,0,3,0],['🌟 Yıldızlı pijama','🐻 Ayıcıklı pijama','🌙 Ay desenli pijama']],
+['21:00','🛌','İyi geceler','Yatağının yanına git ve güzel bir uykuya hazırlan.',-9,-10.4,'Uyu','İyi geceler, tatlı rüyalar!',[50,0,10,0]]
+];

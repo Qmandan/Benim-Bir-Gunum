@@ -1,0 +1,3 @@
+import {clamp} from './simulation.js';
+export function adopt(s,kind){if(s.pet||!['cat','dog'].includes(kind))return false;s.pet={kind,name:kind==='dog'?'Boncuk':'Pamuk',food:75,water:75,happy:85};return true}
+export function care(s,action){if(!s.pet)return false;const p=s.pet;switch(action){case 'feed':p.food=clamp(p.food+25);if(s.pantry.petfood>0)s.pantry.petfood--;break;case 'water':p.water=clamp(p.water+30);break;case 'play':p.happy=clamp(p.happy+22);p.water=clamp(p.water-5,10);break;case 'rest':p.happy=clamp(p.happy+8);break;case 'walk':p.happy=clamp(p.happy+15);p.food=clamp(p.food-5,10);break;default:return false}return true}
