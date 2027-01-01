@@ -28,5 +28,6 @@ test('Babylon sahnesi, birinci şahıs kamera ve hareketli meshler NullEngine ü
   assert.ok(dynamic?.isEnabled());assert.equal(dynamic.position.x,2);
   g.update({eye:[0,1.32,0],forward:[1,0,0],sky:[.6,.8,.9],light:1,entities:[]});
   assert.equal(dynamic.isEnabled(),false);g.scene.render();
+  g.setQuality('high');g.update({eye:[0,1.32,0],forward:[1,0,0],sky:[.6,.8,.9],light:1,entities:[],sunDirection:[.2,-1,.4]});assert.ok(g.scene.getLightByName('sun').getShadowGenerator());assert.ok(g.chunks.every(m=>m.receiveShadows));g.scene.render();g.setQuality('low');assert.ok(!g.scene.getLightByName('sun').getShadowGenerator());
  }finally{engine.dispose()}
 });

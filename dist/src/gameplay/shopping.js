@@ -12,5 +12,5 @@ export const total=s=>products.reduce((sum,p)=>sum+p.price*(s.basket[p.id]||0),0
 export const quantity=s=>Object.values(s.basket).reduce((a,b)=>a+b,0);
 export function add(s,id){if(!products.some(p=>p.id===id))return false;if(quantity(s)>=12)return false;s.basket[id]=(s.basket[id]||0)+1;return true}
 export function remove(s,id){if(s.basket[id]>0)s.basket[id]--;if(!s.basket[id])delete s.basket[id]}
-export function pay(s){let cost=total(s);if(!cost||cost>s.wallet)return false;s.wallet-=cost;for(const [id,q] of Object.entries(s.basket))s.pantry[id]=(s.pantry[id]||0)+q;s.basket={};return true}
+export function pay(s){let cost=total(s);if(!cost||cost>s.wallet)return false;s.wallet-=cost;s.purchasesToday??={};for(const [id,q] of Object.entries(s.basket)){s.pantry[id]=(s.pantry[id]||0)+q;s.purchasesToday[id]=(s.purchasesToday[id]||0)+q}s.basket={};return true}
 export function eat(s,id){if(!s.pantry[id])return false;s.pantry[id]--;return true}

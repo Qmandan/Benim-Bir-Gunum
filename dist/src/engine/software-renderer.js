@@ -1,3 +1,6 @@
+import {makeGroundShadowMask} from './ground-shadows.js';
+import {data,isCity} from '../world/osm/city-network.js';
+import {makeAtmosphere,atmosphereKey,drawAtmosphere,faceNormal,surfaceLight} from './atmosphere.js';
 import {faces} from './geometry.js';
 import {surfaceUV,surfacePixels} from './materials/surfaces.js';
 import {makeRaster,clipNear} from './depth-raster.js';
@@ -10,34 +13,38 @@ export function softwareRenderer(canvas){
  for(const face of faces){
   const xs=face.p.map(p=>p[0]),zs=face.p.map(p=>p[2]);
   // Store texture coordinates once for each static polygon, including glass quads.
-  const item={...face,uv:face.surface&&face.surface!=='plain'?surfaceUV(face.p,face.surface):null};
+  const item={...face,normal:faceNormal(face.p),uv:face.surface&&face.surface!=='plain'?surfaceUV(face.p,face.surface):null};
   for(let i=Math.floor(Math.min(...xs)/cell);i<=Math.floor(Math.max(...xs)/cell);i++)for(let j=Math.floor(Math.min(...zs)/cell);j<=Math.floor(Math.max(...zs)/cell);j++){const k=i+','+j;if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(item)}
  }
  function visible(eye){let set=new Set();for(let i=Math.floor((eye[0]-65)/cell);i<=Math.floor((eye[0]+65)/cell);i++)for(let j=Math.floor((eye[2]-65)/cell);j<=Math.floor((eye[2]+65)/cell);j++)for(const f of tiles.get(i+','+j)||[])set.add(f);return set}
- let raster=null,image=null,last=0,adaptive=520,quality='auto',lastKey='',unchanged=0;
+ let raster=null,image=null,last=0,adaptive=520,quality='auto',lastKey='',unchanged=0,atmosphere=null,groundMask=null;
  function texture(name){if(!tex.has(name))tex.set(name,surfacePixels(name,64));return tex.get(name)}
- function draw({eye,right,forward,up,sky,light,entities=[],sunDirection}){
+ function draw(frame){
+  const {eye,right,forward,up,sky,light,entities=[],sunDirection,inside}=frame;
   const now=performance.now();if(now-last<42)return;last=now;
   const limit=quality==='low'?360:quality==='high'?680:adaptive;
-  const w=Math.max(160,Math.min(canvas.width,limit)),h=Math.max(100,Math.round(w*canvas.height/canvas.width));
+  const ratio=canvas.height/Math.max(1,canvas.width),w=Math.max(160,Math.min(canvas.width,limit,Math.round(Math.sqrt(limit*limit*.8/ratio)))),h=Math.max(100,Math.round(w*ratio));
   if(!raster||raster.width!==w||raster.height!==h){off.width=w;off.height=h;raster=makeRaster(w,h);image=out.createImageData(w,h)}
   const f=h*.64,near=.08; raster.clear(sky);
+  const useShadows=!inside&&frame.minutes>=360&&frame.minutes<1110&&isCity(eye[0],eye[2])&&quality!=='low';if(useShadows)groundMask=makeGroundShadowMask(data.buildings,data.scale,eye,sunDirection,frame.minutes,groundMask);
   function paint(face){
-   const poly0=face.p;
+   const poly0=face.p,shadow=useShadows&&face.surface!=='water'&&poly0.every(p=>p[1]<.065&&p[1]>-.1)?groundMask:null;
    if(face.frontOnly){const [a,b,c]=poly0,ex=b[0]-a[0],ez=b[2]-a[2];if(Math.abs(c[1]-a[1])>.01&&(-ez*(eye[0]-a[0])+ex*(eye[2]-a[2]))>0)return}
    let min=Infinity,max=-Infinity,depth=0,poly=[];
-   for(let i=0;i<poly0.length;i++){const p=poly0[i],d=[p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]],z=dot(d,forward),uv=face.uv?.[i]||[0,0];poly.push([dot(d,right),dot(d,up),z,...uv]);min=Math.min(min,z);max=Math.max(max,z);depth+=z}
+   for(let i=0;i<poly0.length;i++){const p=poly0[i],d=[p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]],z=dot(d,forward),uv=face.uv?.[i]||[0,0];poly.push([dot(d,right),dot(d,up),z,...uv,p[0],p[2]]);min=Math.min(min,z);max=Math.max(max,z);depth+=z}
    if(max<near||min>65)return; if(min<near)poly=clipNear(poly,near);if(poly.length<3)return;
-   const projected=poly.map(p=>{const iz=1/p[2];return [w/2+p[0]*f*iz,h/2-p[1]*f*iz,iz,p[3]*iz,p[4]*iz]});
+   const projected=poly.map(p=>{const iz=1/p[2];return [w/2+p[0]*f*iz,h/2-p[1]*f*iz,iz,p[3]*iz,p[4]*iz,p[5]*iz,p[6]*iz]});
    if(projected.every(p=>p[0]<0)||projected.every(p=>p[0]>w)||projected.every(p=>p[1]<0)||projected.every(p=>p[1]>h))return;
    depth/=poly0.length;
    const fog=Math.max(0,Math.min(.86,(depth-21)/53));
-   const color=face.k.map((v,i)=>(v*light*(1-fog)+sky[i]*fog)*255),map=face.uv&&depth<38?texture(face.surface):null;
-   for(let j=1;j<projected.length-1;j++)raster.triangle(projected[0],projected[j],projected[j+1],color,map);
+   const shade=surfaceLight(face.normal||faceNormal(face.p),sunDirection,inside);
+   const color=face.k.map((v,i)=>(v*light*shade*(1-fog)+sky[i]*fog)*255),map=face.uv&&depth<38?texture(face.surface):null;
+   for(let j=1;j<projected.length-1;j++)raster.triangle(projected[0],projected[j],projected[j+1],color,map,shadow);
   }
   for(const face of visible(eye))paint(face);
   for(const e of entities){const a=e.yaw||0,c=Math.cos(a),s=Math.sin(a);for(const face of e.mesh.faces)paint({k:face.k,p:face.p.map(([x,y,z])=>[x*c+z*s+e.x,y+(e.y||0),-x*s+z*c+e.z])})}
-  image.data.set(raster.rgba);out.putImageData(image,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,canvas.width,canvas.height);
+  if(!inside){const key=atmosphereKey(frame);if(key!==lastKey||!atmosphere){atmosphere=makeAtmosphere(frame);lastKey=key}drawAtmosphere(raster,atmosphere,frame,f)}
+  image.data.set(raster.rgba);out.putImageData(image,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=quality==='high'?'high':'medium';ctx.drawImage(off,0,0,canvas.width,canvas.height);
   const elapsed=performance.now()-now;if(quality==='auto'){if(elapsed>78&&adaptive>360){adaptive=Math.max(360,adaptive-40);unchanged=0}else if(elapsed<30){if(++unchanged>35&&adaptive<640){adaptive+=20;unchanged=0}}else unchanged=0}
  }
  return {software:true,mode:'depth-canvas',resize(){},draw,setQuality(value){quality=value;adaptive=520}};

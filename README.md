@@ -117,3 +117,6 @@ Cephe arketipleri, yeni vitrin/panjur/bitki ve sokak tabelaları, daha ayrıntı
 
 ### v0.11 — Toplu iyileştirme paketi
 Derinlik tamponlu alternatif 3B çizici, uyarlanabilir çözünürlük, günlük yaşam planı, hafıza ve seksek mini oyunları, hayvan bakım önerileri ve kalıcı kontrol ayarları. Ayrıntılar: [CONSOLIDATED_RELEASE.md](docs/CONSOLIDATED_RELEASE.md).
+
+### v0.12 — Atmosfer ve günlük yaşam
+Günün saatine göre panoramik gökyüzü, hava durumu, bina gölgeleri, yüksek kalitede Babylon gölgeleri, okul hazırlığı ve alışveriş listesi. [Sürüm notları](docs/ATMOSPHERE_AND_ROUTINES.md).

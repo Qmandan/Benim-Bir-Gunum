@@ -1,3 +1,5 @@
+import {makeAtmosphere,atmosphereKey} from '../../dist/src/engine/atmosphere.js';
+import {ShadowGenerator} from '@babylonjs/core/Lights/Shadows/shadowGenerator.js';
 import {spatialBatches,smoothNormals} from './mesh-batches.js';
 /**
  * Babylon.js adapter: translates the existing game-independent mesh format into
@@ -50,6 +52,22 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
   hemi.intensity=.92;hemi.diffuse=new Color3(1,.98,.94);hemi.groundColor=new Color3(.72,.80,.82);
   const sun=new DirectionalLight('sun',new Vector3(-.48,-.88,.35),scene);
   sun.intensity=.4;sun.diffuse=new Color3(1,.87,.70);
+  // Sky surrounding the camera: unlit, non-pickable, beyond the neighborhood.
+  const dome=new Mesh('atmosphere',scene),domeData=new VertexData(),positions=[],uvs=[],indices=[];
+  const cols=32,rows=16;
+  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const u=i/cols,v=j/rows,e=(.5-v)*Math.PI,a=u*Math.PI*2,c=Math.cos(e);positions.push(115*Math.sin(a)*c,115*Math.sin(e),-115*Math.cos(a)*c);uvs.push(u,v)}
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let a=j*(cols+1)+i,b=a+cols+1;indices.push(a,b,a+1,a+1,b,b+1)}
+  domeData.positions=positions;domeData.uvs=uvs;domeData.indices=indices;domeData.applyToMesh(dome);
+  const skyMat=new StandardMaterial('atmosphere-material',scene);skyMat.disableLighting=true;skyMat.backFaceCulling=false;skyMat.disableDepthWrite=true;skyMat.fogEnabled=false;skyMat.emissiveColor=Color3.White();
+  const initialSky=makeAtmosphere(),skyTexture=RawTexture.CreateRGBATexture(initialSky.rgba,initialSky.width,initialSky.height,scene,false,false,Texture.BILINEAR_SAMPLINGMODE);
+  skyTexture.wrapU=Texture.WRAP_ADDRESSMODE;skyTexture.wrapV=Texture.CLAMP_ADDRESSMODE;skyMat.emissiveTexture=skyTexture;skyMat.diffuseColor=Color3.Black();dome.material=skyMat;dome.isPickable=false;dome.infiniteDistance=true;dome.renderingGroupId=0;dome.alwaysSelectAsActiveMesh=true;dome.setEnabled(false);
+  let skyKey='',quality='auto',shadows=null;
+  function setQuality(value){
+    quality=value;
+    if(value==='high'&&!shadows){sun.shadowFrustumSize=42;sun.shadowMinZ=.5;sun.shadowMaxZ=90;shadows=new ShadowGenerator(1024,sun);shadows.bias=.0015;shadows.normalBias=.06;shadows.usePoissonSampling=true;shadows.darkness=.28}
+    if(value!=='high'&&shadows){shadows.dispose();shadows=null}
+    for(const mesh of chunks)mesh.receiveShadows=!!shadows;
+  }
   const mat=new StandardMaterial('world-vertex-material',scene);
   mat.backFaceCulling=false;mat.twoSidedLighting=true;mat.diffuseColor=Color3.White();mat.specularColor=new Color3(.015,.015,.015);
   mat.emissiveColor=new Color3(.11,.11,.11);
@@ -74,23 +92,26 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
   }
   const chunks=[];
   const stride=54000*6;
-  function buildMesh(name,raw,from=0,to=raw.length,surface='plain',smooth=false){let mesh=new Mesh(name,scene);convertVertexData(raw,from,to,surface,smooth).applyToMesh(mesh);mesh.material=materialFor(surface);mesh.isPickable=false;mesh.useVertexColors=true;return mesh}
+  function buildMesh(name,raw,from=0,to=raw.length,surface='plain',smooth=false){let mesh=new Mesh(name,scene);convertVertexData(raw,from,to,surface,smooth).applyToMesh(mesh);mesh.material=materialFor(surface);mesh.isPickable=false;mesh.useVertexColors=true;mesh.receiveShadows=!!shadows;return mesh}
   for(const group of spatialBatches(vertices,surfaceKinds))for(let i=0;i<group.raw.length;i+=stride){let mesh=buildMesh('neighborhood-'+group.name+'-'+group.tile+'-'+i,group.raw,i,Math.min(i+stride,group.raw.length),group.name);mesh.freezeWorldMatrix();chunks.push(mesh)}
   const pool=new Map();
-  function update({eye,forward,sky,light,sunDirection,sunColor,entities=[]}){
+  function update(frame){
+    const {eye,forward,sky,light,sunDirection,sunColor,entities=[],inside=false}=frame;
     camera.position.copyFrom(cameraVector(eye));camera.setTarget(camera.position.add(cameraVector(forward)));camera.upVector.set(0,1,0);
+    dome.setEnabled(!inside);if(!inside){const key=atmosphereKey(frame);if(key!==skyKey){skyTexture.update(makeAtmosphere(frame).rgba);skyKey=key}}
     scene.clearColor.set(sky[0],sky[1],sky[2],1);scene.fogColor.set(sky[0],sky[1],sky[2]);
     hemi.intensity=.92*light;sun.intensity=.4*light;if(sunDirection)sun.direction.copyFrom(cameraVector(sunDirection).normalize());if(sunColor)sun.diffuse.set(...sunColor);
-    let counters=new Map();for(let list of pool.values())for(let obj of list)obj.setEnabled(false);
+    const active=[];let counters=new Map();for(let list of pool.values())for(let obj of list)obj.setEnabled(false);
     for(let entry of entities){
       let i=counters.get(entry.mesh)||0;counters.set(entry.mesh,i+1);
       let list=pool.get(entry.mesh);if(!list){list=[];pool.set(entry.mesh,list)}
       let obj=list[i];if(!obj){obj=buildMesh('moving-object-'+pool.size+'-'+i,entry.mesh.vertices,0,entry.mesh.vertices.length,'plain',entry.mesh.smooth);list.push(obj)}
       obj.position.set(entry.x,entry.y||0,entry.z);
-      obj.rotation.y=entry.yaw||0;obj.setEnabled(true);
+      obj.rotation.y=entry.yaw||0;obj.setEnabled(true);obj.receiveShadows=!!shadows;active.push(obj);
     }
+    if(shadows){sun.position.copyFrom(camera.position.subtract(sun.direction.scale(38)));const map=shadows.getShadowMap();if(map){map.renderList=inside?[]:[...chunks.filter(m=>{const b=m.getBoundingInfo().boundingSphere;return Vector3.Distance(b.centerWorld,camera.position)<b.radiusWorld+27}),...active]}}
   }
-  return {scene,camera,chunks,materials,update};
+  return {scene,camera,chunks,materials,update,setQuality};
 }
 export function createBabylonRenderer(canvas,vertices,surfaceKinds=[]){
   if(!Engine.isSupported())return null;
@@ -101,7 +122,7 @@ export function createBabylonRenderer(canvas,vertices,surfaceKinds=[]){
     engine.setHardwareScalingLevel(1);
     return {
       software:false,mode:'babylon',scene:game.scene,
-      resize:(w,h)=>engine.setSize(w,h,true),
+      resize:(w,h)=>engine.setSize(w,h,true),setQuality:value=>game.setQuality(value),
       draw:frame=>{game.update(frame);game.scene.render()},
       dispose:()=>engine.dispose()
     };

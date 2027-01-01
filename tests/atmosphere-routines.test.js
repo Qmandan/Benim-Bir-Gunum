@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {atmosphereKey,makeAtmosphere,weatherForDay,directionUV,drawAtmosphere,faceNormal,surfaceLight} from '../dist/src/engine/atmosphere.js';
+import {makeRaster} from '../dist/src/engine/depth-raster.js';
+import {daylight} from '../dist/src/world/life/daylight.js';
+import {fresh,sleep,reward} from '../dist/src/gameplay/simulation.js';
+import {packBag,bagReady,bagItems,prepareLunch,eatLunch,schoolRoutine,shoppingList} from '../dist/src/gameplay/routines.js';
+import {add,pay,eat} from '../dist/src/gameplay/shopping.js';
+import {adopt} from '../dist/src/gameplay/pet.js';
+import {stations} from '../dist/src/gameplay/activities.js';
+test('Panoramik atmosfer saat ve hava durumuna göre değişiyor',()=>{const a={...daylight(720),minutes:720,weather:weatherForDay(1)},b={...a,weather:weatherForDay(3)},c={...daylight(1200),minutes:1200};assert.notEqual(atmosphereKey(a),atmosphereKey(b));const t=makeAtmosphere(a,64,32);assert.equal(t.rgba.length,8192);assert.deepEqual(t.rgba,makeAtmosphere(a,64,32).rgba);assert.notDeepEqual(t.rgba,makeAtmosphere(b,64,32).rgba);assert.notDeepEqual(t.rgba,makeAtmosphere(c,64,32).rgba);assert.deepEqual(directionUV(0,1,-0),[0,.0]);assert.ok(directionUV(1,0,0)[0]===.25)});
+test('Gökyüzü yalnız boş piksellerde çizilir, geometri korunur',()=>{const r=makeRaster(4,4);r.clear([0,0,0]);r.depth[0]=.5;r.rgba[0]=225;drawAtmosphere(r,makeAtmosphere({}),{forward:[0,0,-1],up:[0,1,0],right:[1,0,0]},2);assert.equal(r.rgba[0],225);assert.ok(r.rgba[4]>0)});
+test('Yüzey ışığı yönle değişir, iç mekânda sabit',()=>{const n=faceNormal([[0,0,0],[1,0,0],[0,0,1]]);assert.equal(surfaceLight(n,[0,-1,0],true),1);assert.ok(surfaceLight(n,[0,-1,0])>surfaceLight(n,[1,0,0]))});
+test('Okul hazırlığı, beslenme ve yeni gün sıfırlaması',()=>{const s=fresh();assert.ok(!packBag(s,['book']));assert.ok(packBag(s,bagItems.map(i=>i.id)));assert.ok(bagReady(s));assert.ok(prepareLunch(s,['apple','water']));assert.ok(schoolRoutine(s)[1].done);assert.ok(eatLunch(s));assert.ok(!eatLunch(s));reward(s,'Beslenme molası');assert.ok(schoolRoutine(s)[4].done);sleep(s);assert.ok(!bagReady(s));assert.deepEqual(s.lunchbox,[]);assert.ok(schoolRoutine(s).every(x=>!x.done));for(const i of schoolRoutine(s))assert.ok(stations.find(x=>x.id===i.station))});
+test('Alışveriş listesi ödenene dek tamamlanmaz, tüketim geçmişi silmez',()=>{const s=fresh();add(s,'apple');assert.ok(shoppingList(s)[0].inBasket);assert.ok(!shoppingList(s)[0].paid);assert.ok(pay(s));assert.ok(shoppingList(s)[0].paid);eat(s,'apple');assert.ok(shoppingList(s)[0].paid);adopt(s,'cat');assert.equal(shoppingList(s).length,4);sleep(s);assert.ok(!shoppingList(s)[0].paid)});
+import {projectedShadow,shadowOffset} from '../dist/src/engine/ground-shadows.js';
+test('Bina gölgesi güneş yönü ve yüksekliğine göre yer değiştirir',()=>{const p=[[0,0],[2,0],[2,2],[0,2]],q=projectedShadow(p,2,[.5,-1,0]);assert.equal(q.length,6);assert.deepEqual(q[1][0],[1,0]);assert.deepEqual(shadowOffset(2,[-.5,-1,0]),[-1,0])});
+test('Yer gölgesi perspektif koordinatından örneklenir',()=>{const r=makeRaster(4,4);r.clear([0,0,0]);const pixels=new Uint8Array(4);pixels[3]=255;const shadow={ox:0,oz:0,unit:1,grid:1,pixels};r.triangle([0,0,1,0,0,0,0],[4,0,1,0,0,0,0],[0,4,1,0,0,0,0],[200,200,200],null,shadow);assert.deepEqual([...r.rgba.slice(0,4)],[150,150,150,255])});
