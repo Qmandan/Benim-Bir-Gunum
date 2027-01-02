@@ -23,5 +23,6 @@ test('Hafıza oyunu yanlış eşleşmede ceza vermez ve tamamlanabilir',()=>{
  let s=memoryState(['A','B','A','B']);s=memoryTurn(s,0);s=memoryTurn(s,1);assert.equal(s.matched.length,0);s=memoryTurn(s,2);s=memoryTurn(s,0);assert.equal(s.matched.length,2);s=memoryTurn(s,1);s=memoryTurn(s,3);assert.ok(memoryDone(s));assert.equal(memoryTurn(s,0),s)
 });
 test('Seksek yalnızca sıradaki taşı kabul eder',()=>{let step=0;assert.equal(hopTurn(step,3),0);for(let i=1;i<=8;i++)step=hopTurn(step,i);assert.equal(step,8);assert.equal(hopTurn(step,9),8)});
-test('Ayarlar geçersiz değerleri güvenli varsayılana döndürür',()=>{assert.deepEqual(sanitizePreferences({quality:'unknown',lookSpeed:5}),defaults);assert.deepEqual(sanitizePreferences({quality:'low',easyWalk:false,lookSpeed:.7,voice:false}),{quality:'low',graphicsEngine:'auto',easyWalk:false,lookSpeed:.7,voice:false})});
+test('Ayarlar geçersiz değerleri güvenli varsayılana döndürür',()=>{assert.deepEqual(sanitizePreferences({quality:'unknown',lookSpeed:5}),defaults);assert.deepEqual(sanitizePreferences({quality:'low',easyWalk:false,lookSpeed:.7,voice:false}),{quality:'low',graphicsEngine:'auto',easyWalk:false,lookSpeed:.7,voice:false,effects:false})});
 test('Duraklatmada hareket girişleri sıfırlanır',()=>{keys.w=true;joy[0]=1;resetControls();assert.deepEqual(keys,{});assert.deepEqual(joy,[0,0])});
+
