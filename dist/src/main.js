@@ -118,7 +118,7 @@ function showDayPlan(){
 }
 function settings(){
  const p=open('⚙️','Oyun ayarları','Telefonuna ve oynama biçimine uygun ayarları seç.');
- note(p,'v0.19.0-dev · '+(renderer.software?'Uyumlu çizici (CPU)':'Babylon.js (GPU)')+' · Fotoğrafik dokular: '+(renderer.photoTextures?'hazır':'yüklenemedi'));
+ note(p,'v0.20.0-dev · '+(renderer.software?'Uyumlu çizici (CPU)':'Babylon.js (GPU)')+' · Fotoğrafik dokular: '+(renderer.photoTextures?'hazır':'yüklenemedi'));
  note(p,'Fizik: '+physicsStatus);
  button(p,preferences.effects?'✓ Ses efektleri':'Ses efektleri kapalı',()=>{preferences.effects=!preferences.effects;effects.enable(preferences.effects);if(preferences.effects)effects.play('click');writePreferences(preferences);settings()});
  note(p,'Grafik çizicisi');for(const [k,label] of [['auto','Otomatik (GPU)'],['cpu','Uyumlu (CPU)']])button(p,(preferences.graphicsEngine===k?'✓ ':'')+label,()=>{if(preferences.graphicsEngine!==k){preferences.graphicsEngine=k;writePreferences(preferences);save();window.location.reload()}});
@@ -165,4 +165,5 @@ for(let l of [...landmarks,...cityPlaces]){let p=project(l,2.9);mark(dots.get((l
 if(now-lastHUD>150){lastHUD=now;updateHUD()}requestAnimationFrame(render)}
 $('sound').textContent=voice?'🔊':'🔇';updateHUD();requestAnimationFrame(render);
 window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
 

@@ -154,3 +154,7 @@ Ajian Motion 6.5 ile uyumlu 51 eklemli hareket okuyucusu, zaman örnekleme, iler
 ### v0.19.0-dev — Etkileşim motoru (geliştirme dalı)
 
 Parkta selamlaşma gerçek Ajian klibiyle yürüyüşten geçiş yapar. Top oyunu Rapier dinamik küre, yer çekimi, sürtünme ve sekme kullanır; uyumlu yedek mevcuttur. Ayrıntılar: [INTERACTION_ENGINE.md](docs/INTERACTION_ENGINE.md).
+
+### v0.20.0-dev — Dünya ve karakter motoru (Faz 4)
+
+Park NPC'leri Recast ile önceden üretilen güvenli güzergâhları izler, duraklarda dinlenir ve Mistreevous davranış ağaçlarıyla selamlaşmaya öncelik verir. Offline GLB hazırlama aracı eklendi; mevcut 3D modeller değişmedi. Ayrıntılar: [WORLD_CHARACTER_ENGINE.md](docs/WORLD_CHARACTER_ENGINE.md).
