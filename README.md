@@ -22,6 +22,8 @@ v0.7: Migros, Suat Taşer, okul, iskele ve Park Kafe ayrı özgün model modüll
 
 v0.8: ev, okul ve market iç mekânlarına ahşap, seramik, kumaş, metal malzemeleri ve eşyalar; ayrı Park Kafe iç mekânı, tezgâh ve masa etkinlikleri; mevcut rotalar ve yerel kayıt korunur. [İç mekân modülleri](docs/INTERIOR_MODELS.md).
 
+v0.13: kamusal görsel referanslardan esinlenen okul, Migros, tiyatro ve Park Kafe cepheleri; zenginleştirilmiş özgün malzemeler ve apartman donatıları; görüntü alanı elemesi ve daha yüksek yedek çizim çözünürlüğü; 10 kamusal hedefli mahalle keşif modu. [Referanslar, sınırlar ve modüller](docs/REAL_WORLD_REFERENCES.md).
+
 ## Yerel çalıştırma
 
 ```bash

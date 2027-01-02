@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {neighborhoodViews,viewAngles} from '../dist/src/world/osm/viewpoints.js';
+import {cityFree,routeCity} from '../dist/src/world/osm/city-network.js';
+import {cityById} from '../dist/src/world/osm/city-places.js';
+import {faceBounds,inView} from '../dist/src/engine/frustum.js';
+import {surfacePixels} from '../dist/src/engine/materials/surfaces.js';
+import {mesh} from '../dist/src/engine/geometry.js';
+import {schoolModel} from '../dist/src/world/osm/models/public/school.js';
+import {walls} from '../dist/src/world/osm/models/facade.js';
+test('Mahalle keşif noktaları kamusal yol grafiğinde ve erişilebilir',()=>{const from=cityById('home'),v=neighborhoodViews();assert.equal(v.length,10);for(const p of v){assert.ok(cityFree(p.x,p.z),p.id);assert.ok(routeCity(from.x,from.z,p.x,p.z).length,p.id);const a=viewAngles(p,p.x,p.z);assert.ok(!a||Number.isFinite(a.yaw)&&Number.isFinite(a.pitch))}});
+test('Frustum görünür geometrileri korur, arkadakileri eler',()=>{const eye=[0,0,0],right=[1,0,0],up=[0,1,0],forward=[0,0,-1],f=p=>inView(faceBounds(p),eye,right,up,forward,1,.8);assert.ok(f([[-1,0,-3],[1,0,-3],[0,1,-3]]));assert.ok(!f([[10,0,-3],[12,0,-3],[11,1,-3]]));assert.ok(!f([[-1,0,3],[1,0,3],[0,1,3]]));assert.ok(f([[-5,0,-4],[5,0,-4],[0,3,-4]]))});
+test('Taş okul cephesi ve yeni dokular özgün materyal verisi üretir',()=>{const p=[[0,0],[5,0],[5,3],[0,3]],m=mesh(()=>schoolModel(p,4,walls(p)));assert.ok(m.faces.some(f=>f.surface==='ashlar'));assert.ok(m.vertices.every(Number.isFinite));assert.notDeepEqual(surfacePixels('ashlar',32).rgba,surfacePixels('plaster',32).rgba);assert.notDeepEqual(surfacePixels('canopy',32).rgba,surfacePixels('roof',32).rgba)});

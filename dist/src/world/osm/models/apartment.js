@@ -1,4 +1,4 @@
-import {facadeStyle,storefront,balconyDetails,windowDetails,exteriorTrim} from './exterior-details.js';
+import {facadeStyle,storefront,balconyDetails,windowDetails,exteriorTrim,facadeAccessories} from './exterior-details.js';
 import {prism,box,withSurface} from '../../../engine/geometry.js';
 import {ccw,walls,panel,facadeBlock,frameWindow,balcony,entrance,center} from './facade.js';
 import {rankFrontages} from './frontage.js';
@@ -31,7 +31,7 @@ export function apartment(f,points,height){
       panel(w,u,ww*.78,y+step*.19,step*.65,glass,.048,'glass');
       const bw=Math.min(ww*1.4,w.len/bays*.9);balcony(w,u,bw,y+step*.17,style%2);balconyDetails(w,u,bw,y+step*.17,style,id+j);
      } else {
-      frameWindow(w,u,ww,wy,wh,{frame:'#eae6db',glass,divider:true,shutter:style===3&&floor%2===0});windowDetails(w,u,ww,wy,wh,id+j+floor);
+      frameWindow(w,u,ww,wy,wh,{frame:'#eae6db',glass,divider:true,shutter:style===3&&floor%2===0});windowDetails(w,u,ww,wy,wh,id+j+floor);if(floor>0)facadeAccessories(w,u,ww,y,step,id+j+floor);
      }
     }else{
      if(main){panel(w,u,ww,wy,wh,'#dcd8ce');panel(w,u,ww*.84,wy+.046,wh*.86,glass,.045,'glass');if(floor>0&&rich&&(id+j)%4===0){panel(w,u,ww*1.18,y+step*.23,.31,'#9baba9',.26,'glass');panel(w,u,ww*1.2,y+step*.54,.045,'#d4cbbb',.27)}}else panel(w,u,ww,wy,wh,glass,.025,'glass');

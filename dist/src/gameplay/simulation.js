@@ -1,7 +1,7 @@
 import {isCity,streetAt} from '../world/osm/city-network.js';
 // Pure simulation state. Times, money and needs are game values only.
 export const clamp=(v,min=0,max=100)=>Math.min(max,Math.max(min,v));
-export const fresh=()=>({day:1,minutes:420,needs:[90,72,85,75],wallet:60,basket:{},pantry:{},purchasesToday:{},schoolBag:[],lunchbox:[],pet:null,visited:{},log:[],clothes:'Günlük kıyafet',bike:{x:1.8,z:1.4},position:{x:-8,z:-8.9,yaw:-.75,pitch:-.08}});
+export const fresh=()=>({day:1,minutes:420,needs:[90,72,85,75],wallet:60,basket:{},pantry:{},purchasesToday:{},discovered:{},schoolBag:[],lunchbox:[],pet:null,visited:{},log:[],clothes:'Günlük kıyafet',bike:{x:1.8,z:1.4},position:{x:-8,z:-8.9,yaw:-.75,pitch:-.08}});
 export const formatTime=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m)%60).padStart(2,'0');
 export function advance(s,minutes){s.minutes=Math.min(1439,s.minutes+minutes);s.needs=s.needs.map((n,i)=>clamp(n-minutes*[.035,.046,.009,.025][i],10));if(s.pet){s.pet.food=clamp(s.pet.food-minutes*.045,10);s.pet.water=clamp(s.pet.water-minutes*.055,10);s.pet.happy=clamp(s.pet.happy-minutes*.022,10)}}
 export function reward(s,activity,minutes=7,delta=[0,0,3,0]){advance(s,minutes);s.needs=s.needs.map((v,i)=>clamp(v+(delta[i]||0),10));s.visited[activity]=(s.visited[activity]||0)+1;s.log.unshift({name:activity,time:formatTime(s.minutes)});s.log=s.log.slice(0,100)}

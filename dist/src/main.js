@@ -1,3 +1,4 @@
+import {neighborhoodViews,viewAngles} from './world/osm/viewpoints.js';
 import {shoppingList,schoolRoutine} from './gameplay/routines.js';
 import {dayPlan,daySuggestion} from './gameplay/day-plan.js';
 import {readPreferences,writePreferences} from './gameplay/preferences.js';
@@ -36,9 +37,10 @@ function close(){ $('choice').hidden=true;paused=false;save() }
 function open(icon,title,prompt){paused=true;resetControls();stopAuto();return panel(icon,title,prompt,close)}
 function stopAuto(){auto=[];destination=null;$('guide').textContent='📍 Yakındaki yerler'}
 function transfer(px,pz){if(riding)dismount();x=px;z=pz;pitch=0;if(isCity(px,pz)&&!isCity(state.bike.x,state.bike.z))state.bike={x:px,z:pz};if(state.pet)spawnPet();stopAuto();save();updateHUD()}
-function faceExterior(p){const view=exteriorLook(p,x,z);if(view){yaw=view.yaw;pitch=view.pitch;save()}}
+function faceExterior(p){const view=p.visitOnly?viewAngles(p,x,z):exteriorLook(p,x,z);if(view){yaw=view.yaw;pitch=view.pitch;save()}}
 function exitToCity(){if(isCity(x,z))return;let p=cityById(legacyArea(x,z));transfer(p.x,p.z);faceExterior(p);toast('Bostanlı sokaklarındasın!')}
 function enterInterior(id,goal=null){let p=legacyById(id);if(!p)return;transfer(...(interiorSpawn[id]||[p.x,p.z]));yaw=0;pitch=0;close();toast(p.label+' · iç mekân');if(goal)go(goal,true)}
+function visitView(target){state.discovered??={};state.discovered[target.id]=true;faceExterior(target);toast('📷 '+target.label+' keşfedildi!');save();updateHUD()}
 function go(target,legacyOnly=false){
  close();stopAuto();
  if(!legacyOnly&&!target.city&&landmarks.some(l=>l.id===target.id))target=cityById(target.id);
@@ -47,7 +49,7 @@ function go(target,legacyOnly=false){
  if(!target.city&&isCity(x,z)){
   let interior=legacyArea(target.x,target.z);target={...cityById(interior),interiorGoal:target};
  }
- if(near(target.x,target.z,.55)){if(target.interiorGoal)enterInterior(target.portal,target.interiorGoal);else if(target.city&&target.actions?.length)useStation(target);else toast('Buradasın!');return}
+ if(near(target.x,target.z,.55)){if(target.visitOnly)visitView(target);else if(target.interiorGoal)enterInterior(target.portal,target.interiorGoal);else if(target.city&&target.actions?.length)useStation(target);else toast('Buradasın!');return}
  if(riding)dismount();auto=pathTo(x,z,target.x,target.z);
  if(!auto.length){toast('Bu yolu bulamadım. Biraz ilerle ve tekrar dene.');return}
  destination=target;$('guide').textContent='⏸ Dur';speak(target.label+' yönüne gidiyoruz.');
@@ -61,6 +63,7 @@ if(state.pet)spawnPet();
 function newDay(){x=-8;z=-8.9;yaw=-.75;pitch=-.08;riding=false;$('rideview').hidden=true;stopAuto();if(state.pet)spawnPet();close();toast('🌞 Günaydın! Yeni bir gün başladı.');updateHUD()}
 function animate(kind,done){animation={kind,start:performance.now(),duration:3200,done,x,z,yaw};if(kind==='ball'){yaw=Math.atan2(40.5-x,-(18-z));pitch=-.25}if(kind==='swing'){yaw=0;pitch=0}if(kind==='slide'){yaw=-Math.PI/2;pitch=-.23}}
 const api={state,finish,close,speak,animate,newDay,spawnPet};
+function showNeighborhoodViews(){const p=open('👀','Mahallemi keşfediyorum','Bir yer seç. Mahallenin sokaklarında yürü, oraya vardığında dışarıdan etrafına bak.');const views=neighborhoodViews();note(p,views.filter(v=>state.discovered?.[v.id]).length+' / '+views.length+' yer keşfedildi');for(const v of views)button(p,(state.discovered?.[v.id]?'✓ ':v.icon+' ')+v.label,()=>go({...v,visitOnly:true}));button(p,'🗺️ Haritaya dön',showMap);}
 function showMap(){
  let p=open('🗺️','Bostanlı · Gerçek mahalle haritası','Bir yere dokun ve sokaklardan yürüyerek git.');
  let map=document.createElement('div');map.className='panelmap actual-map';p.append(map);
@@ -69,7 +72,7 @@ function showMap(){
  let here=isCity(x,z)?[x,z]:[cityById(legacyArea(x,z)).x,cityById(legacyArea(x,z)).z];
  let dot=document.createElement('div');dot.className='mapyou';let [a,d]=mapXY(...here);dot.style.left=a+'%';dot.style.top=d+'%';map.append(dot);
  let attribution=document.createElement('a');attribution.href='https://www.openstreetmap.org/copyright';attribution.target='_blank';attribution.rel='noopener';attribution.className='map-attribution';attribution.textContent='© OpenStreetMap katkıcıları · ODbL';p.append(attribution);
- for(let l of cityPlaces)button(p,l.icon+' '+l.label,()=>go(l));
+ button(p,'👀 Mahallemi keşfediyorum',showNeighborhoodViews);for(let l of cityPlaces)button(p,l.icon+' '+l.label,()=>go(l));
 }
 function guide(){if(destination){stopAuto();return}let p=open('📍','Nereye gidelim?','Yakındaki eşyaları veya mahallede bir yeri seç.');let region=location(x,z),nearby=getNearest().filter(s=>isCity(x,z)||s.region===region||s.d<5).slice(0,8);for(let s of nearby)button(p,s.icon+' '+s.label,()=>s.d<1.75?useStation(s):go(s));button(p,'🗺️ Tüm mahalle',showMap)}
 function dismount(){if(!riding)return;riding=false;state.bike={x,z};$('rideview').hidden=true;toast('Bisikletten indin.');save()}
@@ -104,7 +107,7 @@ const dots=new Map();for(let l of [...landmarks,...cityPlaces]){let e=document.c
 function updateHUD(){$('exitcity').hidden=isCity(x,z);const region=location(x,z),s=getNearest()[0],t=destination||s;const tod=formatTime(state.minutes);$('place').textContent=region;$('clock').textContent=tod;$('period').textContent=(weatherForDay(state.day)==='cloudy'?'☁️ ':'☀️ ')+(state.minutes<720?'Sabah':state.minutes<1080?'Öğleden sonra':'Akşam');$('taskicon').textContent=t?.icon||'🌼';$('tasktitle').textContent=t?.label||'Serbest keşif';$('trafficHint').hidden=!life.hint(x,z);$('trafficHint').textContent=life.hint(x,z)||'';$('taskdesc').textContent=destination?'Yürüyerek hedefe gidiyorsun.':s?.d<1.75?'El düğmesine dokun ve ne yapmak istediğini seç.':'Serbestçe yürü veya yakındaki yerleri seç.';$('step').textContent='Gün '+state.day+' · '+Object.keys(state.visited).length+' etkinlik';$('distance').textContent=t?'✦ '+Math.ceil(Math.hypot(x-t.x,z-t.z))+' adım':'';$('progressfill').style.width=(state.minutes/1440*100)+'%';$('actionlabel').textContent=s?.d<1.75?'Kullan':'Keşfet';$('action').disabled=paused||!!animation||!(s?.d<1.75);$('action').classList.toggle('ready',!$('action').disabled);$('actionhint').textContent=s?.d<1.75?'Hazır!':'Eşyaya yaklaş';state.needs.forEach((n,i)=>$('n'+i).style.width=n+'%');$('wallet').textContent='🪙 '+state.wallet+(quantity(state)?' · 🛒 '+quantity(state):'');$('petbtn').hidden=false;$('petbtn').textContent=state.pet?(state.pet.kind==='dog'?'🐶 ':'🐱 ')+state.pet.name:'🐾 Hayvanım';$('movementlabel').textContent=riding?'BİSİKLET':'YÜRÜ';$('bikebtn').textContent=riding?'🚲 İn':'🚲 Bisiklet';}
 function resize(){let d=Math.min(renderer.software?.85:preferences.quality==='low'?.8:preferences.quality==='high'?1.5:1.15,devicePixelRatio||1),w=Math.floor(canvas.clientWidth*d),h=Math.floor(canvas.clientHeight*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;renderer.resize(w,h)}}
 let lastHUD=0;
-function render(now){resize();let dt=Math.min(.06,(now-last)/1000);last=now;let moving=false;if(!paused&&!animation){tick+=dt;if(tick>=2.4){advance(state,Math.floor(tick/2.4));tick%=2.4}let f=-joy[1]+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joy[0]+(keys.d?1:0)-(keys.a?1:0);if(keys.arrowleft)yaw-=dt*1.7;if(keys.arrowright)yaw+=dt*1.7;if(Math.abs(f)+Math.abs(s)>.06){stopAuto();let l=Math.max(1,Math.hypot(f,s)),speed=riding?5.8:preferences.easyWalk?2.75:3.15;move((Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*speed/l,(-Math.cos(yaw)*f+Math.sin(yaw)*s)*dt*speed/l);moving=true}else if(destination){if(auto.length){let [tx,tz]=auto[0],dx=tx-x,dz=tz-z,dist=Math.hypot(dx,dz);if(dist<.1)auto.shift();else{let a=Math.atan2(dx,-dz),diff=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw));yaw+=diff*Math.min(1,dt*6);let d=Math.min(dist,dt*4.5),ox=x,oz=z;move(dx/dist*d,dz/dist*d);if(Math.hypot(x-ox,z-oz)<.0001){stopAuto();toast('Yolu tekrar bulalım.')}moving=true;pitch*=.94}}else{let arrived=destination;stopAuto();toast('Buradayız: '+arrived.label);if(arrived.interiorGoal)enterInterior(arrived.portal,arrived.interiorGoal);else if(arrived.city&&arrived.actions?.length&&near(arrived.x,arrived.z,1.8))useStation(arrived)}}movePet(dt);saveTimer+=dt;if(saveTimer>5){save();saveTimer=0}}
+function render(now){resize();let dt=Math.min(.06,(now-last)/1000);last=now;let moving=false;if(!paused&&!animation){tick+=dt;if(tick>=2.4){advance(state,Math.floor(tick/2.4));tick%=2.4}let f=-joy[1]+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joy[0]+(keys.d?1:0)-(keys.a?1:0);if(keys.arrowleft)yaw-=dt*1.7;if(keys.arrowright)yaw+=dt*1.7;if(Math.abs(f)+Math.abs(s)>.06){stopAuto();let l=Math.max(1,Math.hypot(f,s)),speed=riding?5.8:preferences.easyWalk?2.75:3.15;move((Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*speed/l,(-Math.cos(yaw)*f+Math.sin(yaw)*s)*dt*speed/l);moving=true}else if(destination){if(auto.length){let [tx,tz]=auto[0],dx=tx-x,dz=tz-z,dist=Math.hypot(dx,dz);if(dist<.1)auto.shift();else{let a=Math.atan2(dx,-dz),diff=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw));yaw+=diff*Math.min(1,dt*6);let d=Math.min(dist,dt*4.5),ox=x,oz=z;move(dx/dist*d,dz/dist*d);if(Math.hypot(x-ox,z-oz)<.0001){stopAuto();toast('Yolu tekrar bulalım.')}moving=true;pitch*=.94}}else{let arrived=destination;stopAuto();toast('Buradayız: '+arrived.label);if(arrived.visitOnly)visitView(arrived);else if(arrived.interiorGoal)enterInterior(arrived.portal,arrived.interiorGoal);else if(arrived.city&&arrived.actions?.length&&near(arrived.x,arrived.z,1.8))useStation(arrived)}}movePet(dt);saveTimer+=dt;if(saveTimer>5){save();saveTimer=0}}
 let y=1.32+(riding?.15:0)+(moving?Math.sin(now*.012)*.025:0),az=z,ax=x,ap=pitch,entities=[];
 if(!riding&&Math.hypot(x-state.bike.x,z-state.bike.z)>.65)entities.push({mesh:bikeModel,x:state.bike.x,z:state.bike.z,yaw:.3});
 if(state.pet&&petPos)entities.push({mesh:state.pet.kind==='dog'?dogModel:catModel,...petPos});

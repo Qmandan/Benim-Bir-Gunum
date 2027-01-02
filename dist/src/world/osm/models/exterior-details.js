@@ -46,3 +46,16 @@ export function exteriorTrim(w,h,style,id,rich){
   facadeBlock(w,.90,.20,.46,.24,.015,.09,'#b2b0a5','steel');
  }
 }
+
+// Locally typical small fittings, spaced procedurally rather than mapped to residences.
+export function facadeAccessories(w,u,width,y,step,id){
+ if(id%5===0&&w.len>3.2){
+  const a=u+width*.42/w.len;
+  facadeBlock(w,a,.31,y+step*.15,.19,.016,.13,'#e1ded2','paint');
+  panel(w,a,.24,y+step*.15+.032,.13,'#778483',.138,'shutter');
+ }
+ if(id%7===0&&w.len>3.2){
+  const a=u-width*.21/w.len;
+  panel(w,a,.028,y+step*.76,.18,'#7d8079',.076,'steel');
+ }
+}
