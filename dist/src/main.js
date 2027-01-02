@@ -12,6 +12,7 @@ import {buildWorld} from './world/world.js';
 import {createRenderer} from './engine/renderer-loader.js';
 import {free,pathTo} from './engine/navigation.js';
 import {solids} from './engine/geometry.js';
+import {createPassSession,PASS_DURATION} from './engine/physics/ball-play.js';
 import {resolveMovement} from './engine/physics/movement.js';
 import {createEffects} from './engine/audio/effects.js';
 import {keys,joy,bindControls,resetControls} from './input/controls.js';
@@ -44,6 +45,7 @@ if(!free(x,z)){({x,z,yaw,pitch}=fresh().position)}
 renderer.setQuality?.(preferences.quality);
 let paused=true,voice=preferences.voice,auto=[],destination=null,riding=false,animation=null,last=performance.now(),saveTimer=0,tick=0,petPos=null,petRoute=[],petRouteTimer=0;
 const speak=t=>say(t,voice);
+let parkBall={x:39.4,z:18.5,y:.05};
 const taskToggle=$('tasktoggle');
 taskToggle.onclick=()=>{const expanded=$('task').classList.toggle('expanded');taskToggle.setAttribute('aria-expanded',String(expanded));taskToggle.setAttribute('aria-label',expanded?'Görev ayrıntılarını kapat':'Görev ayrıntılarını aç');taskToggle.textContent=expanded?'⌃':'⌄'};
 
@@ -76,9 +78,17 @@ function interact(){if(paused||animation)return;let s=getNearest()[0];if(s&&s.d<
 function finish(a,message,delta,minutes){effects.play('success');reward(state,a.name,minutes||7,delta||[0,0,4,0]);close();toast('✨ '+message);speak(message);updateHUD()}
 function spawnPet(){petPos={x:x+.5,z:z+.5,yaw:0};if(!free(petPos.x,petPos.z))petPos={x,z,yaw:0}}
 if(state.pet)spawnPet();
-function newDay(){x=-8;z=-8.9;yaw=-.75;pitch=-.08;riding=false;$('rideview').hidden=true;stopAuto();if(state.pet)spawnPet();close();toast('🌞 Günaydın! Yeni bir gün başladı.');updateHUD()}
-function animate(kind,done){animation={kind,start:performance.now(),duration:3200,done,x,z,yaw};if(kind==='ball'){yaw=Math.atan2(40.5-x,-(18-z));pitch=-.25}if(kind==='swing'){yaw=0;pitch=0}if(kind==='slide'){yaw=-Math.PI/2;pitch=-.23}}
-const api={state,finish,close,speak,animate,newDay,spawnPet};
+function newDay(){parkBall={x:39.4,z:18.5,y:.05};x=-8;z=-8.9;yaw=-.75;pitch=-.08;riding=false;$('rideview').hidden=true;stopAuto();if(state.pet)spawnPet();close();toast('🌞 Günaydın! Yeni bir gün başladı.');updateHUD()}
+function animate(kind,done){animation={kind,start:performance.now(),duration:3200,done,x,z,yaw};
+ if(kind==='ball'){
+  const friend={x:40.5,z:18},rects=solids.filter(([l,r,t,b])=>r>34&&l<52&&b>8&&t<24);
+  animation.pass=createPassSession({player:{x,z},friend,rects,backend:physics?.createBall});
+  animation.duration=PASS_DURATION*1000;yaw=Math.atan2(friend.x-x,-(friend.z-z));pitch=-.25;
+ }
+ if(kind==='swing'){yaw=0;pitch=0}if(kind==='slide'){yaw=-Math.PI/2;pitch=-.23}
+}
+function greet(friendId,done){const target=life.greet(friendId,x,z);if(!target)return false;close();resetControls();yaw=Math.atan2(target.x-x,-(target.z-z));pitch=-.06;animation={kind:'greet',start:performance.now(),duration:target.duration*1000,elapsed:0,friendId,done,x,z,yaw};return true}
+const api={state,finish,close,speak,animate,greet,newDay,spawnPet};
 function showNeighborhoodViews(){const p=open('👀','Mahallemi keşfediyorum','Bir yer seç. Mahallenin sokaklarında yürü, oraya vardığında dışarıdan etrafına bak.');const views=neighborhoodViews();note(p,views.filter(v=>state.discovered?.[v.id]).length+' / '+views.length+' yer keşfedildi');for(const v of views)button(p,(state.discovered?.[v.id]?'✓ ':v.icon+' ')+v.label,()=>go({...v,visitOnly:true}));button(p,'🗺️ Haritaya dön',showMap);}
 function showMap(){
  let p=open('🗺️','Bostanlı · Gerçek mahalle haritası','Bir yere dokun ve sokaklardan yürüyerek git.');
@@ -108,7 +118,7 @@ function showDayPlan(){
 }
 function settings(){
  const p=open('⚙️','Oyun ayarları','Telefonuna ve oynama biçimine uygun ayarları seç.');
- note(p,'v0.18.0-dev · '+(renderer.software?'Uyumlu çizici (CPU)':'Babylon.js (GPU)')+' · Fotoğrafik dokular: '+(renderer.photoTextures?'hazır':'yüklenemedi'));
+ note(p,'v0.19.0-dev · '+(renderer.software?'Uyumlu çizici (CPU)':'Babylon.js (GPU)')+' · Fotoğrafik dokular: '+(renderer.photoTextures?'hazır':'yüklenemedi'));
  note(p,'Fizik: '+physicsStatus);
  button(p,preferences.effects?'✓ Ses efektleri':'Ses efektleri kapalı',()=>{preferences.effects=!preferences.effects;effects.enable(preferences.effects);if(preferences.effects)effects.play('click');writePreferences(preferences);settings()});
  note(p,'Grafik çizicisi');for(const [k,label] of [['auto','Otomatik (GPU)'],['cpu','Uyumlu (CPU)']])button(p,(preferences.graphicsEngine===k?'✓ ':'')+label,()=>{if(preferences.graphicsEngine!==k){preferences.graphicsEngine=k;writePreferences(preferences);save();window.location.reload()}});
@@ -119,7 +129,7 @@ function settings(){
 }
 function menu(){let p=open('☀️','Bir mola','Günün otomatik olarak cihazında kaydedilir.');button(p,'▶ Devam et',close);if(!isCity(x,z))button(p,'🚪 Mahalleye çık',()=>{close();exitToCity()});button(p,'🏠 Oyun evimi seç',chooseHome);button(p,'📒 Günlüğüm',journal);button(p,'📅 Günümün planı',showDayPlan);button(p,'⚙️ Oyun ayarları',settings);button(p,'🌙 Yatağıma git',()=>go(stations[0]));}
 function start(){preparePhysics();if(preferences.effects)effects.enable(true);paused=false;$('dialog').hidden=true;speak('Günaydın! Bostanlı’da güzel bir gün başlıyor. Sahili, evini, okulunu ve mahalleni keşfet.')} 
-$('exitcity').onclick=()=>{if(!paused){exitToCity();close()}};$('start').onclick=start;$('action').onclick=interact;$('guide').onclick=guide;$('bikebtn').onclick=bike;$('mapbtn').onclick=showMap;$('wallet').onclick=wallet;$('petbtn').onclick=petPanel;$('journal').onclick=journal;$('pause').onclick=menu;$('dayplan').onclick=showDayPlan;$('repeat').onclick=()=>speak($('taskdesc').textContent);$('sound').onclick=()=>{voice=!voice;preferences.voice=voice;writePreferences(preferences);$('sound').textContent=voice?'🔊':'🔇';if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();if(voice)speak('Sesli anlatım açık.')};
+$('exitcity').onclick=()=>{if(!paused&&!animation){exitToCity();close()}};$('start').onclick=start;$('action').onclick=interact;$('guide').onclick=()=>{if(!animation)guide()};$('bikebtn').onclick=()=>{if(!animation)bike()};$('mapbtn').onclick=()=>{if(!animation)showMap()};$('wallet').onclick=()=>{if(!animation)wallet()};$('petbtn').onclick=()=>{if(!animation)petPanel()};$('journal').onclick=()=>{if(!animation)journal()};$('pause').onclick=()=>{if(!animation)menu()};$('dayplan').onclick=()=>{if(!animation)showDayPlan()};$('repeat').onclick=()=>speak($('taskdesc').textContent);$('sound').onclick=()=>{voice=!voice;preferences.voice=voice;writePreferences(preferences);$('sound').textContent=voice?'🔊':'🔇';if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();if(voice)speak('Sesli anlatım açık.')};
 bindControls({canvas,isPaused:()=>paused||!!animation,interact,guide,stopAuto,lookAround:(dx,dy)=>{yaw-=dx*.006*preferences.lookSpeed;pitch=Math.max(-.85,Math.min(.65,pitch+dy*.005*preferences.lookSpeed))}});
 function move(dx,dz){
  const canEnter=(nx,nz)=>{if(riding&&indoors(nx,nz)){dismount();return false}return true};
@@ -136,8 +146,16 @@ let y=1.32+(riding?.15:0)+(moving?Math.sin(now*.012)*.025:0),az=z,ax=x,ap=pitch,
 if(!riding&&Math.hypot(x-state.bike.x,z-state.bike.z)>.65)entities.push({mesh:bikeModel,x:state.bike.x,z:state.bike.z,yaw:.3});
 if(state.pet&&petPos)entities.push({mesh:state.pet.kind==='dog'?dogModel:catModel,...petPos});
 else{entities.push({mesh:catModel,x:-1.5,z:13.9,yaw:2.8},{mesh:dogModel,x:3.4,z:13.9,yaw:2.8})}
-let bx=39.4,bz=18.5,by=0;if(animation){let a=animation,t=Math.min(1,(now-a.start)/a.duration);if(a.kind==='swing'){az=z+Math.sin(t*Math.PI*4)*.58;y+=.19+Math.sin(t*Math.PI*4)**2*.32;ap=Math.sin(t*Math.PI*4)*.16}else if(a.kind==='slide'){ax=x+Math.sin(t*Math.PI)*.6;y+=1.1*(1-t);ap=-.25}else if(a.kind==='ball'){let q=Math.sin(t*Math.PI);bx=x+(40.5-x)*q;bz=z+(18-z)*q;by=Math.abs(Math.sin(t*Math.PI*2))*.55}if(t>=1){animation=null;a.done()}}
-if(!isCity(x,z))entities.push({mesh:football,x:bx,z:bz,y:by});
+if(animation){const a=animation;let t=Math.min(1,(now-a.start)/a.duration);
+ if(a.kind==='swing'){az=z+Math.sin(t*Math.PI*4)*.58;y+=.19+Math.sin(t*Math.PI*4)**2*.32;ap=Math.sin(t*Math.PI*4)*.16}
+ else if(a.kind==='slide'){ax=x+Math.sin(t*Math.PI)*.6;y+=1.1*(1-t);ap=-.25}
+ else if(a.kind==='ball'){
+  a.pass.advance(dt);const p=a.pass.position();parkBall={x:p.x,z:p.z,y:p.y-.20};
+  t=a.pass.done?1:0;
+ }else if(a.kind==='greet'){a.elapsed+=dt;t=!life.isGreeting(a.friendId)||a.elapsed*1000>a.duration+250?1:0}
+ if(t>=1){animation=null;const returned=a.pass?.returned;a.pass?.dispose();a.done(returned)}
+}
+if(!isCity(x,z))entities.push({mesh:football,...parkBall});
 const inside=indoors(x,z),weather=weatherForDay(state.day),lighting=daylight(state.minutes,inside);entities.push(...life.render(dt,x,z,!paused,lighting));let eye=[ax,y,az],right=[Math.cos(yaw),0,Math.sin(yaw)],forward=[Math.sin(yaw)*Math.cos(ap),Math.sin(ap),-Math.cos(yaw)*Math.cos(ap)],up=[-Math.sin(yaw)*Math.sin(ap),Math.cos(ap),Math.cos(yaw)*Math.sin(ap)],aspect=canvas.width/canvas.height;
 renderer.draw({eye,right,forward,up,aspect,...lighting,entities,inside,weather,minutes:state.minutes});
 function project(t,height){let d=[t.x-eye[0],height-eye[1],t.z-eye[2]],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),dd=dot(d,forward);return {dd,xx:(dot(d,right)*1.28/aspect/dd+1)/2,yy:(1-dot(d,up)*1.28/dd)/2}}

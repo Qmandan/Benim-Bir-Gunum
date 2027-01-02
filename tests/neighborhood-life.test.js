@@ -34,3 +34,13 @@ test('Morning, noon, dusk and night have finite, distinct lighting and interiors
  for(let t=0;t<1440;t++){const d=daylight(t);assert.ok(d.sky.every(Number.isFinite));assert.ok(d.sunDirection.every(Number.isFinite));assert.ok(Number.isFinite(d.light));}
  assert.ok(daylight(720).light>daylight(1320).light);assert.notDeepEqual(daylight(420).sunDirection,daylight(1020).sunDirection);assert.ok(daylight(0,true).light>=.9);
 });
+
+test('Actual park interaction starts a gesture and keeps child at same coordinates until completion',()=>{
+ const life=createNeighborhoodLife(),light=daylight(720);life.render(.1,42,15,true,light);
+ const actor=parkChildren(.1)[0],f=life.friends(actor.x,actor.z).find(f=>f.id===actor.id);
+ assert.ok(f?.actions.some(a=>a.special==='greet'&&a.friendId===actor.id));
+ const g=life.greet(actor.id,actor.x,actor.z);assert.ok(g);assert.equal(life.isGreeting(actor.id),true);
+ const one=life.render(.1,actor.x,actor.z,true,light).find(e=>e.y===.08&&Math.hypot(e.x-actor.x,e.z-actor.z)<.0001);assert.ok(one);
+ for(let t=0;t<g.duration+.2;t+=.1)life.render(.1,actor.x,actor.z,true,light);
+ assert.equal(life.isGreeting(actor.id),false);
+});

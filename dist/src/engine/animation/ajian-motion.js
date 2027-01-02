@@ -54,7 +54,11 @@ export function jointTransforms(sample){
 // deliberately ignored: navigation controls position, never the animation clip.
 const along=(a,b,length)=>mul(sub(b,a),length/(Math.hypot(...sub(b,a))||1));
 export function characterPose(name,time){
- const sample=sampleMotion(getMotion(name),time),j=jointTransforms(sample);
+ return characterPoseFromSample(sampleMotion(getMotion(name),time));
+}
+export function blendSamples(a,b,t){const f=Math.max(0,Math.min(1,t));if(f===0)return a;if(f===1)return b;return {root:mix(a.root,b.root,f),rotations:a.rotations.map((q,i)=>slerp(q,b.rotations[i],f))}}
+export function characterPoseFromSample(sample){
+ const j=jointTransforms(sample);
  const pos=n=>j[n].position,legs=[],arms=[];
  for(const [side,label] of [[-1,'left'],[1,'right']]){
   const hip=[side*.084,.72,0],knee=add(hip,along(pos(label+'UpperLeg'),pos(label+'LowerLeg'),.32)),ankle=add(knee,along(pos(label+'LowerLeg'),pos(label+'Foot'),.30));
