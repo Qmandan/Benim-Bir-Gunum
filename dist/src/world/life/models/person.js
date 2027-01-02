@@ -1,6 +1,7 @@
 // Original articulated character geometry. All joints stay connected in every
 // animation frame; clothes and skin are distinct material groups in both renderers.
 import {ball,box,mesh,surfaceQuad,withSurface,withOffset} from '../../../engine/geometry.js';
+import {riggedCharacterMesh} from '../../../engine/animation/skinned-character.js';
 import {characterPose} from '../../../engine/animation/ajian-motion.js';
 const skin=['#e1af89','#bd825c','#926044','#efc3a4','#d49c76','#f1c6a0'];
 const hairs=['#4c3429','#302726','#77503b','#94724c','#45362c','#855839'];
@@ -68,5 +69,10 @@ export function drawPerson(variant=0,frame=0,child=false,opts={}){
 export function humanMesh(variant,frame,child=false){const m=mesh(()=>drawPerson(variant,frame,child));m.smooth=true;return m}
 
 
-export function posedHumanMesh(variant,pose,child=false){const m=mesh(()=>withOffset(0,pose.lift*(child?.73:1),0,()=>drawPerson(variant,0,child,{motionPose:pose})));m.smooth=true;return m}
+// High-detail skinned GLB geometry for nearby actors. Older articulated model is
+// retained as a cheaper LOD and fallback for non-skeleton callers.
+export function legacyPosedHumanMesh(variant,pose,child=false){const m=mesh(()=>withOffset(0,pose.lift*(child?.73:1),0,()=>drawPerson(variant,0,child,{motionPose:pose})));m.smooth=true;return m}
+export function posedHumanMesh(variant,pose,child=false){return pose.joints?riggedCharacterMesh(variant,pose.joints,child):legacyPosedHumanMesh(variant,pose,child)}
 export function animatedHumanMesh(variant,name,time,child=false){return posedHumanMesh(variant,characterPose(name,time),child)}
+export function legacyAnimatedHumanMesh(variant,name,time,child=false){return legacyPosedHumanMesh(variant,characterPose(name,time),child)}
+export function riggedIdleMesh(variant,child=false){return animatedHumanMesh(variant,'wave',0,child)}

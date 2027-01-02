@@ -1,7 +1,7 @@
 import {vehicleRoutes,walkRoutes,segmentPoint} from './routes.js';
 import {signalPhase,signalEntities,crossingHint} from './traffic.js';
 import {carMesh,shadowMesh} from './models.js';
-import {animatedHumanMesh,posedHumanMesh,humanMesh} from './models/person.js';
+import {animatedHumanMesh,posedHumanMesh,legacyAnimatedHumanMesh,riggedIdleMesh} from './models/person.js';
 import {greetingPose} from '../../engine/animation/transitions.js';
 import {createParkSocial} from './park-social.js';
 import {parkRoutine} from './park-routine.js';
@@ -41,8 +41,8 @@ export function createNeighborhoodLife(){
  const social=createParkSocial(parkChildren,{canReach:(x,z,a,b)=>{const n=Math.ceil(Math.hypot(a-x,b-z)/.15);for(let i=1;i<n;i++)if(!free(x+(a-x)*i/n,z+(b-z)*i/n))return false;return true}});
  // Twelve stable phases per gait (six outfits, two sizes), at most 144
  // walk meshes. Stable identity also bounds the Babylon geometry pool.
- const human=(v,time,child,name='walk')=>{const duration=getMotion(name).duration,steps=12,f=Math.floor(((time%duration+duration)%duration)/duration*steps),k=v+':'+name+':'+f+':'+child;
-  if(!humans.has(k))humans.set(k,animatedHumanMesh(v,name,f/steps*duration,child));return humans.get(k)};
+ const human=(v,time,child,name='walk',detail=true)=>{const duration=getMotion(name).duration,steps=12,f=Math.floor(((time%duration+duration)%duration)/duration*steps),k=v+':'+name+':'+f+':'+child+':'+detail;
+  if(humans.has(k)){const m=humans.get(k);humans.delete(k);humans.set(k,m);return m}const m=(detail?animatedHumanMesh:legacyAnimatedHumanMesh)(v,name,f/steps*duration,child);if(humans.size>=72)humans.delete(humans.keys().next().value);humans.set(k,m);return m};
  const vehicle=v=>{if(!vehicles.has(v))vehicles.set(v,carMesh(v));return vehicles.get(v)};
  function render(dt,x,z,active,lighting){
   if(active)seconds+=dt;
@@ -57,11 +57,11 @@ export function createNeighborhoodLife(){
    const positions=nearby.map(carPosition);
    for(let i=0;i<nearby.length;i++){const c=nearby[i];if(active)stepCar(c,dt,seconds,[x,z],positions.filter((_,j)=>i!==j));const [px,pz]=carPosition(c),angle=carYaw(c);add({mesh:vehicle(c.route.index%6),x:px,z:pz,y:.05,yaw:angle},true)}
    const walks=walkRoutes.filter(r=>dist(x,z,r.center)<45).map(r=>({r,p:walkPosition(r,seconds)})).sort((a,b)=>dist(x,z,[a.p.x,a.p.z])-dist(x,z,[b.p.x,b.p.z])).slice(0,14);
-   for(const {r,p} of walks){const child=r.index%7===0,phase=seconds*(.72+(r.index%4)*.09)/(1.18*(child?.73:1))+r.index*.19;add({mesh:human(r.index%6,phase,child),...p,y:.055})}
+   for(const {r,p} of walks){const child=r.index%7===0,phase=seconds*(.72+(r.index%4)*.09)/(1.18*(child?.73:1))+r.index*.19;add({mesh:human(r.index%6,phase,child,'walk',dist(x,z,[p.x,p.z])<10),...p,y:.055})}
    entities.push(...signalEntities(seconds,x,z));
   }else if(x>33&&x<52&&z>8&&z<24){
    children=social.update(seconds);
-   for(const p of children){let m;if(p.gesture){const k='greet:'+p.variant+':'+p.gesture.key;if(gestureMeshes.has(k)){m=gestureMeshes.get(k);gestureMeshes.delete(k)}else{m=posedHumanMesh(p.variant,greetingPose(p.gesture),true);if(gestureMeshes.size>=48)gestureMeshes.delete(gestureMeshes.keys().next().value)}gestureMeshes.set(k,m)}else if(p.behavior==='rest'){if(!idleMeshes.has(p.variant))idleMeshes.set(p.variant,humanMesh(p.variant,0,true));m=idleMeshes.get(p.variant)}else m=human(p.variant,p.clock*.98+p.variant*.19,true);
+   for(const p of children){let m;if(p.gesture){const k='greet:'+p.variant+':'+p.gesture.key;if(gestureMeshes.has(k)){m=gestureMeshes.get(k);gestureMeshes.delete(k)}else{m=posedHumanMesh(p.variant,greetingPose(p.gesture),true);if(gestureMeshes.size>=48)gestureMeshes.delete(gestureMeshes.keys().next().value)}gestureMeshes.set(k,m)}else if(p.behavior==='rest'){if(!idleMeshes.has(p.variant))idleMeshes.set(p.variant,riggedIdleMesh(p.variant,true));m=idleMeshes.get(p.variant)}else m=human(p.variant,p.clock*.98+p.variant*.19,true);
     add({mesh:m,x:p.x,z:p.z,y:.08,yaw:p.yaw},false,.072)}
   }
   return entities;
