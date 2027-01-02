@@ -166,3 +166,7 @@ Blender'da üretilen beş özgün GLB (yatak, koltuk, park bankı, şemsiyeli ma
 ### v0.22.0-dev — İnsan iskeleti ve karakter motoru (Faz 6)
 
 51 eklemli Blender GLB skin, MPFB2 CC0 baş geometrisi ve 47 ağırlıklandırılmış eklemle Ajian Motion hareketleri bükülen insan yüzeyine aktarılıyor. Park arkadaşları ve yakın sokak NPC'leri yeni modeli kullanıyor; uzak NPC'lerde hafif model korunuyor. [Teknik açıklama](docs/SKINNED_CHARACTER_ENGINE.md) · [Model ön izlemesi](docs/character-preview.jpg).
+
+### v0.23.0-dev — Bostanlı mimari dünya paketi (Faz 7)
+
+56 apartmanda kamuya açık ilgi noktaları ve kurgusal ev bölgelerine göre seçilen temsilî 3B mimari detaylar: pencere camı, panjur, balkon çıkmaları ve çatı kenarları. OSM bina ayak izleri, yol ağı, kamusal yer modelleri ve güvenli rotalar korunur. Uzak cephede tekrarlanan geometrinin azaltılmasıyla önceki şehir geometri bütçesi korunmuştur. [Mimari dünya motoru](docs/ARCHITECTURE_WORLD_ENGINE.md) · [CPU sokak ön izlemesi](docs/architecture-preview.jpg).
