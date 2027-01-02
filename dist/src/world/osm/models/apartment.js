@@ -1,5 +1,5 @@
 import {facadeStyle,exteriorTrim,facadeAccessories} from './exterior-details.js';
-import {prism,box,withSurface} from '../../../engine/geometry.js';
+import {prism,box,withSurface,withDetail} from '../../../engine/geometry.js';
 import {ccw,walls,panel,entrance,center} from './facade.js';
 import {rankFrontages} from './frontage.js';
 import {photoBay,facadeBayType} from './photo-frontage.js';
@@ -31,7 +31,7 @@ export function apartment(f,points,height){
     // True ledges and slab returns are restricted to important near buildings.
     if(profile.detail&&main&&w.len>2.7&&j===realBay)architecturalBay(w,u,w.len/bays*.91,y,step,kind,design,profile,id+j);
     else photoBay(w,u,w.len/bays*(main?.91:.88),y,step,kind,design,detail);
-    if(detail&&floor>0&&kind==='facade-window')facadeAccessories(w,u,ww,y,step,id+j+floor);
+    if(detail&&floor>0&&kind==='facade-window')withDetail(()=>facadeAccessories(w,u,ww,y,step,id+j+floor));
 
    }
   }

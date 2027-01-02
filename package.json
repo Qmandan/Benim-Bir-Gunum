@@ -7,7 +7,8 @@
     "world:routes": "node scripts/world/generate-park-routes.mjs",
     "assets:optimize": "node scripts/assets/optimize-model.mjs",
     "assets:compile": "node scripts/assets/compile-static-models.mjs",
-    "characters:compile": "node scripts/assets/compile-character.mjs"
+    "characters:compile": "node scripts/assets/compile-character.mjs",
+    "world:budget": "node scripts/world/measure-residency.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "9.40.0",

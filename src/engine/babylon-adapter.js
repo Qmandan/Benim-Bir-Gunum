@@ -2,7 +2,8 @@ import {activeInteriorLights} from '../../dist/src/engine/interior-lighting.js';
 import {PointLight} from '@babylonjs/core/Lights/pointLight.js';
 import {makeAtmosphere,atmosphereKey} from '../../dist/src/engine/atmosphere.js';
 import {ShadowGenerator} from '@babylonjs/core/Lights/Shadows/shadowGenerator.js';
-import {spatialBatches,smoothNormals} from './mesh-batches.js';
+import {createRegionCatalog,createWorldResidency} from './world-residency.js';
+import {smoothNormals} from './mesh-batches.js';
 /**
  * Babylon.js adapter: translates the existing game-independent mesh format into
  * Babylon meshes and cameras. Navigation, inventory and simulations are independent.
@@ -40,7 +41,7 @@ export function convertVertexData(raw,first=0,last=raw.length,surface='plain',sm
   const data=new VertexData();data.positions=positions;data.colors=colors;data.indices=indices;data.normals=normals;data.uvs=uvs;
   return data;
 }
-export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=surfacePixels){
+export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=surfacePixels,{details=[],initialFrame}={}){
   const scene=new Scene(engine);
   scene.useRightHandedSystem=true;
   scene.clearColor=new Color4(.66,.86,.94,1);
@@ -70,7 +71,7 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
     quality=value;
     if(value!=='low'&&!shadows){sun.shadowFrustumSize=42;sun.shadowMinZ=.5;sun.shadowMaxZ=90;shadows=new ShadowGenerator(value==='high'?1024:512,sun);shadows.bias=.0015;shadows.normalBias=.06;shadows.usePoissonSampling=true;shadows.darkness=.28}
     if(value==='low'&&shadows){shadows.dispose();shadows=null}
-    for(const mesh of chunks)mesh.receiveShadows=!!shadows;
+    for(const mesh of residency.meshes)mesh.receiveShadows=!!shadows;
   }
   const mat=new StandardMaterial('world-vertex-material',scene);
   mat.backFaceCulling=false;mat.twoSidedLighting=true;mat.diffuseColor=Color3.White();mat.specularColor=new Color3(.015,.015,.015);
@@ -94,14 +95,16 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
     m.environmentIntensity=.45;m.directIntensity=1.35;
     materials.set(name,m);return m;
   }
-  const chunks=[];
-  const stride=54000*6;
   function buildMesh(name,raw,from=0,to=raw.length,surface='plain',smooth=false){let mesh=new Mesh(name,scene);convertVertexData(raw,from,to,surface,smooth).applyToMesh(mesh);mesh.material=materialFor(surface);mesh.isPickable=false;mesh.useVertexColors=true;mesh.receiveShadows=!!shadows;return mesh}
-  for(const group of spatialBatches(vertices,surfaceKinds))for(let i=0;i<group.raw.length;i+=stride){let mesh=buildMesh('neighborhood-'+group.name+'-'+group.tile+'-'+i,group.raw,i,Math.min(i+stride,group.raw.length),group.name);mesh.freezeWorldMatrix();chunks.push(mesh)}
+  const catalog=createRegionCatalog(vertices,surfaceKinds,details);
+  const residency=createWorldResidency(catalog,{create:chunk=>{const mesh=buildMesh('neighborhood-'+chunk.id,chunk.raw,0,chunk.raw.length,chunk.surface);mesh.freezeWorldMatrix();return mesh},release:mesh=>mesh.dispose(false,false)});
+  const aspect=()=>engine.getAspectRatio(camera)||1;
+  residency.update({eye:[0,1.32,0],forward:[0,0,-1],...initialFrame,aspect:aspect()},quality);
   const pool=new Map();let poolSerial=0;const MAX_DYNAMIC_KEYS=96;
   function update(frame){
     const {eye,forward,sky,light,sunDirection,sunColor,entities=[],inside=false,minutes=720}=frame;
     camera.position.copyFrom(cameraVector(eye));camera.setTarget(camera.position.add(cameraVector(forward)));camera.upVector.set(0,1,0);
+    residency.update({...frame,aspect:aspect()},quality);
     dome.setEnabled(!inside);if(!inside){const key=atmosphereKey(frame);if(key!==skyKey){skyTexture.update(makeAtmosphere(frame).rgba);skyKey=key}}
     scene.clearColor.set(sky[0],sky[1],sky[2],1);scene.fogColor.set(sky[0],sky[1],sky[2]);
     const interior=inside?activeInteriorLights(eye,minutes):null;
@@ -138,20 +141,20 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
       sun.shadowFrustumSize=inside?20:42;sun.shadowMinZ=.5;sun.shadowMaxZ=inside?28:90;
       sun.position.copyFrom(camera.position.subtract(sun.direction.scale(inside?9:38)));
       const map=shadows.getShadowMap();
-      if(map)map.renderList=[...chunks.filter(m=>{const b=m.getBoundingInfo().boundingSphere;return Vector3.Distance(b.centerWorld,camera.position)<b.radiusWorld+radius}),...active];
+      if(map)map.renderList=[...residency.meshes.filter(m=>{const b=m.getBoundingInfo().boundingSphere;return Vector3.Distance(b.centerWorld,camera.position)<b.radiusWorld+radius}),...active];
     }
   }
-  return {scene,camera,chunks,materials,update,setQuality,get dynamicPoolSize(){return pool.size}};
+  return {scene,camera,get chunks(){return residency.meshes},materials,update,setQuality,getStreamingStats:residency.stats,get dynamicPoolSize(){return pool.size}};
 }
-export function createBabylonRenderer(canvas,vertices,surfaceKinds=[],textureProvider=surfacePixels){
+export function createBabylonRenderer(canvas,vertices,surfaceKinds=[],textureProvider=surfacePixels,options={}){
   if(!Engine.isSupported())return null;
   let engine;
   try{
     engine=new Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false,doNotHandleContextLost:false,powerPreference:'high-performance'},false);
-    let game=createGameScene(engine,vertices,surfaceKinds,textureProvider);
+    let game=createGameScene(engine,vertices,surfaceKinds,textureProvider,options);
     engine.setHardwareScalingLevel(1);
     return {
-      software:false,mode:'babylon',scene:game.scene,
+      software:false,mode:'babylon',scene:game.scene,getStreamingStats:game.getStreamingStats,
       resize:(w,h)=>engine.setSize(w,h,true),setQuality:value=>game.setQuality(value),
       draw:frame=>{game.update(frame);game.scene.render()},
       dispose:()=>engine.dispose()

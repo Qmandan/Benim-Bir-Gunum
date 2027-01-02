@@ -170,3 +170,7 @@ Blender'da üretilen beş özgün GLB (yatak, koltuk, park bankı, şemsiyeli ma
 ### v0.23.0-dev — Bostanlı mimari dünya paketi (Faz 7)
 
 56 apartmanda kamuya açık ilgi noktaları ve kurgusal ev bölgelerine göre seçilen temsilî 3B mimari detaylar: pencere camı, panjur, balkon çıkmaları ve çatı kenarları. OSM bina ayak izleri, yol ağı, kamusal yer modelleri ve güvenli rotalar korunur. Uzak cephede tekrarlanan geometrinin azaltılmasıyla önceki şehir geometri bütçesi korunmuştur. [Mimari dünya motoru](docs/ARCHITECTURE_WORLD_ENGINE.md) · [CPU sokak ön izlemesi](docs/architecture-preview.jpg).
+
+### v0.24.0-dev — Bölgesel GPU yükleme ve detay LOD (Faz 8)
+
+Babylon.js dünyasının tüm statik vertex'lerini başta GPU mesh'lerine çevirmek yerine yakın, görünür ve mesafe tamponuyla tutulan bölgeler kullanılır. Uzak mesh'ler paylaşılan materyalleri etkilemeden kaldırılır. Uzakta yalnız küçük, işaretli görsel ayrıntılar sadeleşir; bina kabuğu, yollar ve balkon ana geometrisi değişmez. Başlangıç kayıt konumu ve ayarlardaki GPU bölge sayacı desteklenir. [Bölgesel dünya motoru ve ölçüm](docs/WORLD_RESIDENCY_ENGINE.md).

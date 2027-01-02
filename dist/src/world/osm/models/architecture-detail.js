@@ -1,6 +1,6 @@
 // Original Aegean-inspired modular facade kit, not a survey of private homes.
 // All dimensions use the same projected units as the OSM model. No solids added.
-import {surfaceQuad,withSurface} from '../../../engine/geometry.js';
+import {surfaceQuad,withSurface,withDetail} from '../../../engine/geometry.js';
 import {panel,facadeBlock,ledge,balcony} from './facade.js';
 import {storefront} from './exterior-details.js';
 export function architecturalBay(w,u,width,y,step,type,design,profile,id){
@@ -11,7 +11,7 @@ export function architecturalBay(w,u,width,y,step,type,design,profile,id){
  // A dark recess, an independently textured window, and a physical sill.
  panel(w,u,ww*1.06,openingY-.035,openingH+.07,'#6c625a',.035,'stone');
  panel(w,u,ww,openingY,openingH,'#ffffff',.052,profile.window);
- ledge(w,u,ww*1.10,openingY-.045,.125,design.trim);
+ withDetail(()=>ledge(w,u,ww*1.10,openingY-.045,.125,design.trim));
  if(isBalcony){
   // True projection and side return instead of painted railings.
   balcony(w,u,width*.92,y+.085,profile.rail);
