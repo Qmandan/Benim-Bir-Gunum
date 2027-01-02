@@ -52,3 +52,5 @@ export function facadePane(a,b,u,width,y,h,col){
 
 // Public reusable surface primitive for modular city models.
 export const surfaceQuad=quad;
+
+export const surfaceTriangle=tri;

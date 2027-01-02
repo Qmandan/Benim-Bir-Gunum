@@ -1,3 +1,4 @@
+import {drawStaticModel} from '../../../assets/static-models.js';
 import {box,cyl,ball,prism,withOffset,withSurface,surfaceQuad} from '../../../../engine/geometry.js';
 import {pointIn} from '../../city-network.js';
 import {walls,panel,sign,frameWindow,entrance,center} from '../facade.js';
@@ -27,18 +28,10 @@ export function makeParkLayout(data,place,clear){
  return placements;
 }
 function pavilion(){
- const p=[[-1.65,-1.1],[1.65,-1.1],[1.65,1.1],[-1.65,1.1]];
- prism(p,1.55,'#a78d70','#5a6665',true);
- const sides=walls(p);
- for(const w of sides){
-  const n=Math.max(2,Math.round(w.len/.70));for(let j=0;j<n;j++){
-   if(w===sides[0]&&j===Math.floor(n/2))entrance(w,(j+.5)/n,w.len/n*.85,.01,1.18);
-   else frameWindow(w,(j+.5)/n,w.len/n*.88,.12,1.13,{frame:'#394b4c',glass:'#8caeaf',divider:false});
-  }
-  sign(w,'PARK KAFE',.5,1.27,.24,'#fff3e0','#346c46');
- }
- withSurface('roof',()=>box(0,1.55,0,3.8,.15,2.7,'#4e5e5d'));
- box(0,1.68,0,3.6,.08,2.5,'#394b4b');
+ drawStaticModel('pavilion');
+ const p=[[-1.65,-1.1],[1.65,-1.1],[1.65,1.1],[-1.65,1.1]],sides=walls(p);
+ entrance(sides[0],.5,.62,.12,1.18);
+ for(const w of sides)sign(w,'PARK KAFE',.5,1.27,.24,'#fff3e0','#346c46');
 }
 function fountain(){
  withSurface('stone',()=>cyl(0,.035,0,1.15,.15,'#b0aba0'));
@@ -46,12 +39,8 @@ function fountain(){
  withSurface('stone',()=>{cyl(0,.21,0,.22,.48,'#c2b9a6',.15);cyl(0,.66,0,.62,.12,'#d0c7b6',.32);cyl(0,.78,0,.13,.35,'#bcb3a5',.10);cyl(0,1.11,0,.34,.09,'#cec4b1',.18)});
  withSurface('water',()=>{cyl(0,.8,0,.28,.022,'#8ac7d4');cyl(0,1.21,0,.05,.25,'#b3dce5');for(let i=0;i<8;i++){let a=i*Math.PI/4;cyl(.46*Math.cos(a),.23,.46*Math.sin(a),.018,.45,'#9cccd7')}})
 }
-function umbrella(){
- cyl(0,.045,0,.28,.55,'#9b8267');cyl(0,.60,0,.52,.065,'#b69c7e');cyl(0,.67,0,.032,.87,'#888276');
- cyl(0,1.54,0,.88,.30,'#e7cf75',.045);
- for(let i=0;i<4;i++){const a=i*Math.PI/2,x=.66*Math.cos(a),z=.66*Math.sin(a);box(x,.04,z,.29,.30,.31,'#333f3e');box(x+.08*Math.cos(a),.31,z+.08*Math.sin(a),.31,.33,.11,'#384443')}
-}
-function bench(){for(const x of [-.45,.45])box(x,.035,0,.09,.28,.30,'#6e7773');for(let i=0;i<3;i++)box(0,.315,-.13+i*.10,1.18,.045,.085,'#ab8b65');for(let i=0;i<3;i++)box(0,.44+i*.1,.15,1.18,.075,.05,'#a48763')}
+function umbrella(){drawStaticModel('umbrella')}
+function bench(){drawStaticModel('bench')}
 function playground(){
  withSurface('paving',()=>box(0,.035,0,2.45,.06,2.40,'#c5a076'));
  for(const x of [-.47,.47])for(const z of [-.45,.45])box(x,.10,z,.085,1.35,.085,'#547d98');

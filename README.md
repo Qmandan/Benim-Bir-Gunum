@@ -158,3 +158,7 @@ Parkta selamlaşma gerçek Ajian klibiyle yürüyüşten geçiş yapar. Top oyun
 ### v0.20.0-dev — Dünya ve karakter motoru (Faz 4)
 
 Park NPC'leri Recast ile önceden üretilen güvenli güzergâhları izler, duraklarda dinlenir ve Mistreevous davranış ağaçlarıyla selamlaşmaya öncelik verir. Offline GLB hazırlama aracı eklendi; mevcut 3D modeller değişmedi. Ayrıntılar: [WORLD_CHARACTER_ENGINE.md](docs/WORLD_CHARACTER_ENGINE.md).
+
+### v0.21.0-dev — Statik GLB model hattı (Faz 5)
+
+Blender'da üretilen beş özgün GLB (yatak, koltuk, park bankı, şemsiyeli masa, Park Kafe) glTF Transform ile ortak oyun geometrisine derlenir. GPU/CPU çizicisi aynı modelleri kullanır. Kaynak GLB'ler ayrı klasörde; mevcut harita, çarpışma ve canlı sürüm korunur. Ayrıntılar: [STATIC_MODEL_PIPELINE.md](docs/STATIC_MODEL_PIPELINE.md).
