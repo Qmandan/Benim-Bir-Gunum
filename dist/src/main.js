@@ -20,15 +20,17 @@ import {products,total,quantity} from './gameplay/shopping.js';
 import {playActivity} from './gameplay/experiences.js';
 import {bicycleMesh} from './world/bicycle.js';
 import {petMesh,ballMesh} from './world/animals.js';
-const canvas=$('world');
+let canvas=$('world');
+let preferences=readPreferences();
 buildWorld();
 const life=createNeighborhoodLife();
 const bikeModel=bicycleMesh(),catModel=petMesh('cat'),dogModel=petMesh('dog'),football=ballMesh();
-const renderer=await createRenderer(canvas);
+const renderer=await createRenderer(canvas,{preferSoftware:preferences.graphicsEngine==='cpu'});
+canvas=renderer.canvas;
 document.documentElement.dataset.renderer=renderer.mode;
 let state=loadGame(),{x,z,yaw,pitch}=state.position;setHomeArea(state.homeArea);
 if(!free(x,z)){({x,z,yaw,pitch}=fresh().position)}
-let preferences=readPreferences();renderer.setQuality?.(preferences.quality);
+renderer.setQuality?.(preferences.quality);
 let paused=true,voice=preferences.voice,auto=[],destination=null,riding=false,animation=null,last=performance.now(),saveTimer=0,tick=0,petPos=null,petRoute=[],petRouteTimer=0;
 const speak=t=>say(t,voice);
 const near=(a,b,r=1.55)=>Math.hypot(x-a,z-b)<=r;
@@ -92,6 +94,8 @@ function showDayPlan(){
 }
 function settings(){
  const p=open('⚙️','Oyun ayarları','Telefonuna ve oynama biçimine uygun ayarları seç.');
+ note(p,'v0.14.1 · '+(renderer.software?'Uyumlu çizici (CPU)':'Babylon.js (GPU)')+' · Fotoğrafik dokular: '+(renderer.photoTextures?'hazır':'yüklenemedi'));
+ note(p,'Grafik çizicisi');for(const [k,label] of [['auto','Otomatik (GPU)'],['cpu','Uyumlu (CPU)']])button(p,(preferences.graphicsEngine===k?'✓ ':'')+label,()=>{if(preferences.graphicsEngine!==k){preferences.graphicsEngine=k;writePreferences(preferences);save();window.location.reload()}});
  note(p,'Görsel kalite');for(const [k,label] of [['auto','Otomatik'],['low','Akıcı'],['high','Yüksek']])button(p,(preferences.quality===k?'✓ ':'')+label,()=>{preferences.quality=k;renderer.setQuality?.(k);writePreferences(preferences);settings()});
  button(p,preferences.easyWalk?'✓ Kolay yürüyüş':'Normal yürüyüş',()=>{preferences.easyWalk=!preferences.easyWalk;writePreferences(preferences);settings()});
  note(p,'Etrafa bakma hızı');for(const [k,label] of [[.7,'Yavaş'],[1,'Normal'],[1.3,'Hızlı']])button(p,(preferences.lookSpeed===k?'✓ ':'')+label,()=>{preferences.lookSpeed=k;writePreferences(preferences);settings()});

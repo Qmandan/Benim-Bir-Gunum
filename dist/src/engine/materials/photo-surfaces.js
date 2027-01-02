@@ -16,6 +16,6 @@ async function load(url,layout){
 }
 export async function loadPhotoSurfaces(){
  if(typeof document==='undefined'||typeof Image==='undefined')return false;
- const result=await Promise.all([load(new URL('../../../assets/materials/neighborhood-atlas.jpg',import.meta.url),terrain),load(new URL('../../../assets/materials/facade-atlas.jpg',import.meta.url),facade)]);
+ const result=await Promise.all([load(new URL('assets/materials/neighborhood-atlas.jpg',document.baseURI),terrain),load(new URL('assets/materials/facade-atlas.jpg',document.baseURI),facade)]);
  return result.every(Boolean)
 }

@@ -1,5 +1,10 @@
 import {build} from 'esbuild';
-import {mkdir,copyFile} from 'node:fs/promises';
+import {mkdir,copyFile,writeFile} from 'node:fs/promises';
 await mkdir('dist/vendor',{recursive:true});
 await build({entryPoints:['src/engine/babylon-adapter.js'],outfile:'dist/vendor/babylon-renderer.js',bundle:true,minify:true,sourcemap:false,format:'esm',target:['es2022'],legalComments:'eof'});
 await copyFile('node_modules/@babylonjs/core/license.md','dist/vendor/BABYLON-LICENSE.md');
+
+const game=await build({entryPoints:['dist/src/main.js'],outdir:'dist/vendor',entryNames:'game-[hash]',chunkNames:'chunks/[name]-[hash]',bundle:true,splitting:true,minify:true,format:'esm',target:['es2022'],legalComments:'eof',metafile:true});
+const entry=Object.entries(game.metafile.outputs).find(([,v])=>v.entryPoint==='dist/src/main.js')?.[0];
+if(!entry)throw Error('Game entry missing');
+await writeFile('dist/vendor/boot-v0.14.1.js','import "./'+entry.split('/').pop()+'";\n');

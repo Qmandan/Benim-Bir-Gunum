@@ -124,3 +124,7 @@ Derinlik tamponlu alternatif 3B çizici, uyarlanabilir çözünürlük, günlük
 
 ### v0.12 — Atmosfer ve günlük yaşam
 Günün saatine göre panoramik gökyüzü, hava durumu, bina gölgeleri, yüksek kalitede Babylon gölgeleri, okul hazırlığı ve alışveriş listesi. [Sürüm notları](docs/ATMOSPHERE_AND_ROUTINES.md).
+
+### v0.14.1 — Mobil grafik düzeltmesi
+
+Babylon GPU çizicisi ve uyumlu CPU çizicisi aynı yüklenmiş fotoğrafik dokuları kullanır. Beyaza taşan gökyüzü düzeltildi. Ayarlarda sürüm, çizici ve doku yüklenme durumu görünür. GPU uyumsuzsa fotoğrafik CPU çizicisine geçilir; oyuncu da ayarlardan bunu seçebilir. Oyun kaydı korunur. GitHub Pages derlemesi içerik özetiyle adlandırılmış modüller kullanır.
