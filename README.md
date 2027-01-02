@@ -2,7 +2,7 @@
 
 6 yaşındaki çocuklar için Türkçe, reklamsız, birinci şahıs açık dünya yaşam simülasyonu. Web öncelikli, dokunmatik ekran ve klavye ile oynanabilir. Gerçek para, reklam, ağ üzerinden çocuk verisi toplama veya yabancılarla mesajlaşma yok. Cihaz içi yerel kayıt kullanılır.
 
-## Oynanabilir özellikler (v0.2)
+## Oynanabilir özellikler (v0.8 — İç mekânlar ve Park Kafe)
 
 - Serbest yürüyüş ve etkileşim: ev, bağlantılı iç koridor, oda, banyo, mutfak, oturma odası.
 - Okulda matematik, harfler, resim çizme, okuma, öğretmen ve arkadaş seçenekleri.
@@ -12,11 +12,24 @@
 - Kedi veya köpek sahiplenme, hareketli takip eden hayvan, mama, su, oyun ve dinlenme ihtiyaçları.
 - Gün boyunca ilerleyen saat, ihtiyaçlar, günlük, uyku ve yeni güne geçiş.
 
-İlk prototip özgün düşük poligonlu 3D geometri ve kendi basit grafik motoruyla çalışır. Eşya etkileşimlerinin bir kısmı adım adım mini etkinlikler ve seçim panelleri olarak uygulanmıştır. Fotogerçekçi model, tam katı-cisim fiziği, iskelet animasyonu, serbest NPC sohbeti henüz yoktur. Babylon.js / PlayCanvas değerlendirmesi [docs/ENGINE_DECISION.md](docs/ENGINE_DECISION.md) içindedir.
+Bostanlı sürümünde özgün düşük poligonlu 3D geometri Babylon.js ile çizilir; WebGL desteklenmezse önceki çiziciler yedek olarak devreye girer. Körfez, sahil, bisiklet yolu, gün batımı terası, dere köprüsü ve vapur iskelesi mahalleye eklendi. Suat Taşer Tiyatrosu, Güzel Sanatlar Parkı / Park Kafe, 3M Migros, Mustafa Reşitpaşa İlkokulu ve Uluoğlu Pastanesi için gerçek kamusal konum verileri referans alındı. v0.4 ile gerçek OpenStreetMap yol çizgileri, 846 bina izi ve kıyı verisi çevrimdışı olarak 3B dünyaya aktarılır. Yükseklikler ve cepheler yaklaşık, iç mekânlar kurgusaldır. Oyun hedeflerine gerçek sokaklardan yürünür. Eşya etkileşimlerinin bir kısmı adım adım mini etkinlikler ve seçim panelleri olarak uygulanmıştır. Fotogerçekçi model, tam katı-cisim fiziği, iskelet animasyonu, serbest NPC sohbeti henüz yoktur. Babylon.js motor geçişi [docs/ENGINE_DECISION.md](docs/ENGINE_DECISION.md) içindedir.
+
+v0.5: gerçek bina izlerinde özgün balkon, pencere, giriş ve cephe detayları; ayrı Migros, Suat Taşer, okul ve iskele modelleri; park çevresinde ağaçlar, oyun alanı, yaklaşık kafe pavyonu ve sokak lambaları. Bu modeller tasarım referansına dayalı yaklaşık yorumlardır; gerçek yapıların birebir kopyası veya doğrulanmış iç planı değildir. [Mimari modüller](docs/CITY_MODELS.md).
+
+v0.6: özgün tekrarlanabilir sıva, asfalt, taş, kaldırım, çatı, cam, bitki örtüsü ve su dokuları. Babylon.js motorunda PBR yüzey malzemeleri ve normal haritaları, Canvas yedek motorunda yakın yüzeylere perspektif yaklaşık doku kaplama ve temsili cam ışıltısı eklenmiştir. [Malzeme sistemi](docs/SURFACE_MATERIALS.md). Henüz gerçek sokak fotoğrafı seviyesinde değildir.
+
+v0.7: Migros, Suat Taşer, okul, iskele ve Park Kafe ayrı özgün model modülleri; kamusal yol yönüne göre apartman cepheleri, balkon, vitrin, pavyon, fıskiye, oyun alanı ve çevre donatıları. Dışarıdan bak seçeneği ile hedef yapıya dönülebilir. [Mimari modeller](docs/LANDMARK_MODELS.md).
+
+v0.8: ev, okul ve market iç mekânlarına ahşap, seramik, kumaş, metal malzemeleri ve eşyalar; ayrı Park Kafe iç mekânı, tezgâh ve masa etkinlikleri; mevcut rotalar ve yerel kayıt korunur. [İç mekân modülleri](docs/INTERIOR_MODELS.md).
+
+v0.13: kamusal görsel referanslardan esinlenen okul, Migros, tiyatro ve Park Kafe cepheleri; zenginleştirilmiş özgün malzemeler ve apartman donatıları; görüntü alanı elemesi ve daha yüksek yedek çizim çözünürlüğü; 10 kamusal hedefli mahalle keşif modu. [Referanslar, sınırlar ve modüller](docs/REAL_WORLD_REFERENCES.md).
 
 ## Yerel çalıştırma
 
 ```bash
+npm ci
+npm run build
+npm test
 python -m http.server 8000 --directory dist
 ```
 
@@ -33,7 +46,9 @@ Benim-Bir-Gunum/
 │       ├── main.js              # Koordinasyon, görsel oyun döngüsü
 │       ├── engine/
 │       │   ├── geometry.js      # 3D mesh veri modeli
-│       │   ├── renderer.js      # WebGL
+│       │   ├── materials/       # Doku üretimi, UV, Canvas yüzeyleri
+│       │   ├── renderer-loader.js # Babylon.js ve yedek motor seçimi
+│       │   ├── renderer.js      # WebGL yedek
 │       │   ├── software-renderer.js # Canvas yedek çizim
 │       │   └── navigation.js    # Çarpışma ve rota
 │       ├── world/
@@ -43,6 +58,11 @@ Benim-Bir-Gunum/
 │       │   ├── school.js
 │       │   ├── park.js
 │       │   ├── neighborhood.js
+│       │   ├── bostanli.js      # Sahil, köprü, teras, iskele
+│       │   ├── bostanli-geography.js # Kamusal konumlar ve sokak referansları
+│       │   ├── bostanli-landmarks.js # Önceki kamu mekânı modelleri
+│       │   ├── osm/             # Gerçek coğrafya, yol grafiği, 3B dünya, kaynak lisansı
+│       │   │   └── models/      # Cephe, apartman, kamu yapıları, sokak mobilyası
 │       │   ├── market.js
 │       │   ├── pet-center.js
 │       │   ├── animals.js
@@ -58,10 +78,17 @@ Benim-Bir-Gunum/
 │       └── ui/
 │           ├── panels.js
 │           └── feedback.js
+├── src/engine/babylon-adapter.js # Babylon.js çizim adaptörü
+├── scripts/import-osm.py      # Açık OSM XML verisi dönüştürücü
+├── scripts/build.mjs           # Yerel motor paketi üretimi
 ├── tests/
 │   ├── navigation.test.js
-│   └── simulation.test.js
+│   ├── simulation.test.js
+│   ├── bostanli.test.js
+│   ├── babylon.test.js
+│   └── osm-city.test.js
 ├── docs/ENGINE_DECISION.md
+├── docs/BOSTANLI.md
 ├── .github/workflows/
 ├── package.json
 └── README.md
@@ -83,3 +110,15 @@ npm test
 ```
 
 Testler dünya geometrisi, istasyonlara erişim, jeton/sepet, ürün tüketimi, hayvan bakımı ve günlük ilerlemeyi doğrular.
+
+### v0.9 — Yaşayan Bostanlı
+Yaya ve araç animasyonları, örnek yaya geçitleri, park arkadaşları ve saate bağlı aydınlatma. Modül ayrıntıları: [NEIGHBORHOOD_LIFE.md](docs/NEIGHBORHOOD_LIFE.md).
+
+### v0.10 — Görsel gerçekçilik
+Cephe arketipleri, yeni vitrin/panjur/bitki ve sokak tabelaları, daha ayrıntılı insan ve araç modelleri. [Görsel motor notları](docs/VISUAL_REALISM.md).
+
+### v0.11 — Toplu iyileştirme paketi
+Derinlik tamponlu alternatif 3B çizici, uyarlanabilir çözünürlük, günlük yaşam planı, hafıza ve seksek mini oyunları, hayvan bakım önerileri ve kalıcı kontrol ayarları. Ayrıntılar: [CONSOLIDATED_RELEASE.md](docs/CONSOLIDATED_RELEASE.md).
+
+### v0.12 — Atmosfer ve günlük yaşam
+Günün saatine göre panoramik gökyüzü, hava durumu, bina gölgeleri, yüksek kalitede Babylon gölgeleri, okul hazırlığı ve alışveriş listesi. [Sürüm notları](docs/ATMOSPHERE_AND_ROUTINES.md).

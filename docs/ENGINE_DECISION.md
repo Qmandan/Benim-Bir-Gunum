@@ -1,4 +1,4 @@
-# Motor değerlendirmesi — öneri (henüz geçiş yapılmadı)
+# Motor değerlendirmesi — v0.3 motor geçişi
 
 Hedef: Web öncelikli, Android tarayıcıda çalışan, çocuk boyunda birinci şahıs kamera ile gerçekçi fakat neşeli bir mahalle. Kullanıcının paylaşımındaki araçlar aynı işin 14 farklı motoru değildir; bir kısmı tasarım, varlık üretimi veya test aracıdır.
 
@@ -16,11 +16,11 @@ Hedef: Web öncelikli, Android tarayıcıda çalışan, çocuk boyunda birinci �
 
 ## Geçiş sırası
 
-1. Ayrı `engine/babylon-spike` dalında Babylon.js sürümü sabitlenmiş, yerelde paketlenen küçük bir sahne.
-2. Varolan world geometri/etkileşim verisi için adaptör; aynı kamera, yürüyüş, dokunmatik ve rota testleri.
+1. Tamamlandı: Ayrı `engine/bostanli-babylon` dalında Babylon.js sürümü sabitlenmiş, yerelde paketlenen küçük bir sahne.
+2. Tamamlandı: Varolan world geometri/etkileşim verisi için adaptör; aynı kamera, yürüyüş, dokunmatik ve rota testleri.
 3. Mobilya/ev ve karakterler için özgün glTF varlıkları. Işık, gölge, kaliteli ama mobil uyumlu materyaller.
 4. Fizik ve çarpışma, hareketli kapı, açılabilir dolap, nesne alma/yerleştirme, bisiklet ve topla gerçek etkileşim. NPC animasyonları ve evcil hayvan hareketi.
 5. GPU/telefon performansını ölç; uygun kalite ayarı, daha düşük cihazlara fallback. Oyun mantığının regresyon testleri yanında otomatik tarayıcı testi.
 6. Web onayı sonrasında main dalına birleşim. APK daha sonra.
 
-Babylon.js, PlayCanvas, meshoptimizer ve Howler.js henüz projeye entegre edilmedi. Bu belge değerlendirme önerisidir, kurulmuş bağımlılık listesi değildir.
+Babylon.js 9.40.0 ve esbuild 0.27.2 sabitlendi. Oyun mantığı çizim adaptöründen bağımsızdır. Yerel paket oluşturmak için npm ci && npm run build. NullEngine ile otomatik çizim testi geçiyor; fiziksel Android GPU performansı henüz doğrulanmadı. PlayCanvas, meshoptimizer ve Howler.js entegre edilmedi. Sonraki adım özgün glTF modelleri ve etkileşim fiziği.
