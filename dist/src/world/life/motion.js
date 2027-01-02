@@ -1,6 +1,7 @@
 import {vehicleRoutes,walkRoutes,segmentPoint} from './routes.js';
 import {signalPhase,signalEntities,crossingHint} from './traffic.js';
 import {carMesh,shadowMesh} from './models.js';
+import {vehicleDetail} from './models/vehicle.js';
 import {animatedHumanMesh,posedHumanMesh,legacyAnimatedHumanMesh,riggedIdleMesh} from './models/person.js';
 import {greetingPose} from '../../engine/animation/transitions.js';
 import {createParkSocial} from './park-social.js';
@@ -43,7 +44,7 @@ export function createNeighborhoodLife(){
  // walk meshes. Stable identity also bounds the Babylon geometry pool.
  const human=(v,time,child,name='walk',detail=true)=>{const duration=getMotion(name).duration,steps=12,f=Math.floor(((time%duration+duration)%duration)/duration*steps),k=v+':'+name+':'+f+':'+child+':'+detail;
   if(humans.has(k)){const m=humans.get(k);humans.delete(k);humans.set(k,m);return m}const m=(detail?animatedHumanMesh:legacyAnimatedHumanMesh)(v,name,f/steps*duration,child);if(humans.size>=72)humans.delete(humans.keys().next().value);humans.set(k,m);return m};
- const vehicle=v=>{if(!vehicles.has(v))vehicles.set(v,carMesh(v));return vehicles.get(v)};
+ const vehicle=(v,detail)=>{const key=v+':'+detail;if(!vehicles.has(key))vehicles.set(key,carMesh(v,detail));return vehicles.get(key)};
  function render(dt,x,z,active,lighting){
   if(active)seconds+=dt;
   let entities=[];children=[];
@@ -55,7 +56,7 @@ export function createNeighborhoodLife(){
   if(isCity(x,z)){
    const nearby=cars.filter(c=>dist(x,z,carPosition(c))<45);
    const positions=nearby.map(carPosition);
-   for(let i=0;i<nearby.length;i++){const c=nearby[i];if(active)stepCar(c,dt,seconds,[x,z],positions.filter((_,j)=>i!==j));const [px,pz]=carPosition(c),angle=carYaw(c);add({mesh:vehicle(c.route.index%6),x:px,z:pz,y:.05,yaw:angle},true)}
+   for(let i=0;i<nearby.length;i++){const c=nearby[i];if(active)stepCar(c,dt,seconds,[x,z],positions.filter((_,j)=>i!==j));const [px,pz]=carPosition(c),angle=carYaw(c);const distance=dist(x,z,[px,pz]);if(distance<=31){c.detail=vehicleDetail(distance,c.detail);add({mesh:vehicle(c.route.index%6,c.detail),x:px,z:pz,y:.05,yaw:angle},true)}else c.detail=false}
    const walks=walkRoutes.filter(r=>dist(x,z,r.center)<45).map(r=>({r,p:walkPosition(r,seconds)})).sort((a,b)=>dist(x,z,[a.p.x,a.p.z])-dist(x,z,[b.p.x,b.p.z])).slice(0,14);
    for(const {r,p} of walks){const child=r.index%7===0,phase=seconds*(.72+(r.index%4)*.09)/(1.18*(child?.73:1))+r.index*.19;add({mesh:human(r.index%6,phase,child,'walk',dist(x,z,[p.x,p.z])<10),...p,y:.055})}
    entities.push(...signalEntities(seconds,x,z));

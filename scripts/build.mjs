@@ -12,5 +12,5 @@ await copyFile('node_modules/lotto-draw/LICENSE','dist/vendor/LOTTO-DRAW-LICENSE
 const game=await build({entryPoints:['dist/src/main.js'],outdir:'dist/vendor',entryNames:'game-[hash]',chunkNames:'chunks/[name]-[hash]',bundle:true,splitting:true,minify:true,format:'esm',target:['es2022'],legalComments:'eof',metafile:true});
 const entry=Object.entries(game.metafile.outputs).find(([,v])=>v.entryPoint==='dist/src/main.js')?.[0];
 if(!entry)throw Error('Game entry missing');
-await writeFile('dist/vendor/boot-v0.24.0-dev.js','import "./'+entry.split('/').pop()+'";\n');
+await writeFile('dist/vendor/boot-v0.25.0-dev.js','import "./'+entry.split('/').pop()+'";\n');
 

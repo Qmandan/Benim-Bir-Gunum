@@ -1,3 +1,4 @@
+import {drawStaticModel} from '../../assets/static-models.js';
 import {mesh,box,surfaceQuad,withSurface} from '../../../engine/geometry.js';
 const colors=['#e6e6dc','#9eafb7','#ba6e64','#7196a4','#c9b994','#6f7e87'];
 function wheel(x,z,side){
@@ -11,7 +12,7 @@ function wheel(x,z,side){
 
  }
 }
-export function carMesh(variant){
+export function legacyCarMesh(variant){
  const col=colors[variant%colors.length],glass='#617b88';
  return mesh(()=>{
  // Beveled body panels and distinct hood / bumpers within previous road envelope.
@@ -51,4 +52,16 @@ export function carMesh(variant){
  }
 
  });
+}
+
+
+export const vehicleModelIds=Object.freeze(['car-sedan','car-hatch','car-crossover']);
+// Retain a cheaper model for distant traffic. Hysteresis avoids alternating
+// mesh identities near the threshold, and road/safety logic is unchanged.
+export function vehicleDetail(distance,wasDetailed=false){return distance<=(wasDetailed?18:14)}
+export function carMesh(variant,detail=true){
+ if(!detail)return legacyCarMesh(variant);
+ const model=vehicleModelIds[variant%vehicleModelIds.length],color=colors[variant%colors.length];
+ const result=mesh(()=>drawStaticModel(model,0,0,0,1,0,{'auto-paint':color}));
+ result.smooth=true;return result;
 }

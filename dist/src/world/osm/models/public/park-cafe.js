@@ -1,7 +1,7 @@
 import {drawStaticModel} from '../../../assets/static-models.js';
-import {box,cyl,ball,prism,withOffset,withSurface,surfaceQuad} from '../../../../engine/geometry.js';
+import {cyl,withOffset,withSurface} from '../../../../engine/geometry.js';
 import {pointIn} from '../../city-network.js';
-import {walls,panel,sign,frameWindow,entrance,center} from '../facade.js';
+import {walls,sign,entrance,center} from '../facade.js';
 const squareSamples=(x,z,r)=>[[x,z],[x+r,z+r],[x-r,z+r],[x+r,z-r],[x-r,z-r]];
 export function makeParkLayout(data,place,clear){
  const park=data.parks.find(p=>p.id===37208685),play=data.parks.find(p=>p.id===484830904);
@@ -41,17 +41,6 @@ function fountain(){
 }
 function umbrella(){drawStaticModel('umbrella')}
 function bench(){drawStaticModel('bench')}
-function playground(){
- withSurface('paving',()=>box(0,.035,0,2.45,.06,2.40,'#c5a076'));
- for(const x of [-.47,.47])for(const z of [-.45,.45])box(x,.10,z,.085,1.35,.085,'#547d98');
- box(0,.86,0,1.05,.13,1.0,'#d5af65');
- for(let i=0;i<5;i++)box(0,.17+i*.14,-.60-i*.12,.62,.10,.18,'#7399ad');
- // Sloping slide, sides and canopy instead of disconnected horizontal shelves.
- surfaceQuad([-.3,.95,.48],[.3,.95,.48],[.3,.17,1.15],[-.3,.17,1.15],'#e1b655');
- surfaceQuad([-.31,.95,.48],[-.31,1.06,.48],[-.31,.29,1.15],[-.31,.17,1.15],'#c57b46');
- surfaceQuad([.31,.95,.48],[.31,1.06,.48],[.31,.29,1.15],[.31,.17,1.15],'#c57b46');
- surfaceQuad([-.68,1.41,-.67],[0,1.83,-.67],[0,1.83,.67],[-.68,1.41,.67],'#be6657');
- surfaceQuad([0,1.83,-.67],[.68,1.41,-.67],[.68,1.41,.67],[0,1.83,.67],'#d48067');
-}
+function playground(){drawStaticModel('playground')}
 const models={cafe:pavilion,fountain,table:umbrella,bench,play:playground};
 export function drawParkLayout(placements){for(const p of placements)withOffset(p.x,0,p.z,models[p.kind]);}
