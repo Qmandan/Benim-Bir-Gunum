@@ -2,7 +2,8 @@
 // including GitHub Pages subpaths. Procedural maps remain the offline fallback.
 const terrain={asphalt:[0,0],plaster:[1,0],paving:[0,1],glass:[1,1]};
 const facade={'facade-window':[0,0],'facade-balcony':[1,0],'facade-iron':[0,1],'facade-shop':[1,1]};
-const cells={...terrain,...facade},maps=new Map();
+const interior={wood:[0,0],textile:[1,0],ceramic:[0,1],foliage:[1,1]};
+const cells={...terrain,...facade,...interior},maps=new Map();
 export function setPhotoSurface(name,size,rgba){if(cells[name]&&size>0&&rgba.length===size*size*4)maps.set(name,{size,rgba})}
 export function photoSample(name,u,v){const m=maps.get(name);if(!m)return null;const x=Math.max(0,Math.min(m.size-1,Math.floor(u*m.size))),y=Math.max(0,Math.min(m.size-1,Math.floor(v*m.size))),i=(y*m.size+x)*4;return [m.rgba[i],m.rgba[i+1],m.rgba[i+2]]}
 async function load(url,layout){
@@ -16,6 +17,6 @@ async function load(url,layout){
 }
 export async function loadPhotoSurfaces(){
  if(typeof document==='undefined'||typeof Image==='undefined')return false;
- const result=await Promise.all([load(new URL('assets/materials/neighborhood-atlas.jpg',document.baseURI),terrain),load(new URL('assets/materials/facade-atlas.jpg',document.baseURI),facade)]);
+ const result=await Promise.all([load(new URL('assets/materials/neighborhood-atlas.jpg',document.baseURI),terrain),load(new URL('assets/materials/facade-atlas.jpg',document.baseURI),facade),load(new URL('assets/materials/interior-nature-atlas.jpg',document.baseURI),interior)]);
  return result.every(Boolean)
 }

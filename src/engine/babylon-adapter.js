@@ -16,7 +16,7 @@ import {StandardMaterial} from '@babylonjs/core/Materials/standardMaterial.js';
 import {PBRMaterial} from '@babylonjs/core/Materials/PBR/pbrMaterial.js';
 import {RawTexture} from '@babylonjs/core/Materials/Textures/rawTexture.js';
 import {Texture} from '@babylonjs/core/Materials/Textures/texture.js';
-import {surfaces,surfacePixels,surfaceUV} from '../../dist/src/engine/materials/surfaces.js';
+import {surfaces,surfacePixels,surfaceUV,splitSurfaces} from '../../dist/src/engine/materials/surfaces.js';
 import {HemisphericLight} from '@babylonjs/core/Lights/hemisphericLight.js';
 import {DirectionalLight} from '@babylonjs/core/Lights/directionalLight.js';
 import '@babylonjs/core/Meshes/meshBuilder.js';
@@ -80,11 +80,11 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
     m.albedoTexture=RawTexture.CreateRGBATexture(rgba,size,size,scene,true,false,Texture.TRILINEAR_SAMPLINGMODE);
     m.albedoTexture.wrapU=Texture.WRAP_ADDRESSMODE;m.albedoTexture.wrapV=Texture.WRAP_ADDRESSMODE;
     m.albedoTexture.anisotropicFilteringLevel=4;
-    if(name!=='glass'&&!name.startsWith('window-')&&!name.startsWith('facade-')){
+    if(name!=='glass'&&name!=='auto-glass'&&name!=='skin'&&!name.startsWith('window-')&&!name.startsWith('facade-')){
       m.bumpTexture=RawTexture.CreateRGBATexture(normal,size,size,scene,true,false,Texture.TRILINEAR_SAMPLINGMODE);
       m.bumpTexture.gammaSpace=false;m.bumpTexture.level=.48;
     }
-    m.albedoColor=Color3.White();m.metallic=0;m.roughness=config.roughness;
+    m.albedoColor=Color3.White();m.metallic=config.metallic||0;m.roughness=config.roughness;
     m.backFaceCulling=false;m.twoSidedLighting=true;
     m.emissiveColor=new Color3(.035,.035,.035);
     m.environmentIntensity=.45;m.directIntensity=1.35;
@@ -101,13 +101,20 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
     dome.setEnabled(!inside);if(!inside){const key=atmosphereKey(frame);if(key!==skyKey){skyTexture.update(makeAtmosphere(frame).rgba);skyKey=key}}
     scene.clearColor.set(sky[0],sky[1],sky[2],1);scene.fogColor.set(sky[0],sky[1],sky[2]);
     hemi.intensity=.76*light;sun.intensity=.60*light;if(sunDirection)sun.direction.copyFrom(cameraVector(sunDirection).normalize());if(sunColor)sun.diffuse.set(...sunColor);
-    const active=[];let counters=new Map();for(let list of pool.values())for(let obj of list)obj.setEnabled(false);
+    const active=[];let counters=new Map();for(let list of pool.values())for(let obj of list)obj.root.setEnabled(false);
     for(let entry of entities){
       let i=counters.get(entry.mesh)||0;counters.set(entry.mesh,i+1);
       let list=pool.get(entry.mesh);if(!list){list=[];pool.set(entry.mesh,list)}
-      let obj=list[i];if(!obj){obj=buildMesh('moving-object-'+pool.size+'-'+i,entry.mesh.vertices,0,entry.mesh.vertices.length,'plain',entry.mesh.smooth);list.push(obj)}
-      obj.position.set(entry.x,entry.y||0,entry.z);
-      obj.rotation.y=entry.yaw||0;obj.setEnabled(true);obj.receiveShadows=!!shadows;active.push(obj);
+      let obj=list[i];if(!obj){
+        const name='moving-object-'+pool.size+'-'+i,groups=splitSurfaces(entry.mesh.vertices,entry.mesh.surfaceKinds);
+        if(groups.length===1){const g=groups[0],root=buildMesh(name,g.raw,0,g.raw.length,g.name,entry.mesh.smooth);obj={root,parts:[root]}}
+        else {const root=new Mesh(name,scene);root.isPickable=false;
+          const parts=groups.map((g,j)=>{const part=buildMesh(name+'-part-'+j,g.raw,0,g.raw.length,g.name,entry.mesh.smooth);part.parent=root;return part});obj={root,parts}}
+        list.push(obj)
+      }
+      obj.root.position.set(entry.x,entry.y||0,entry.z);
+      obj.root.rotation.y=entry.yaw||0;obj.root.setEnabled(true);
+      for(const part of obj.parts){part.receiveShadows=!!shadows;active.push(part)}
     }
     if(shadows){sun.position.copyFrom(camera.position.subtract(sun.direction.scale(38)));const map=shadows.getShadowMap();if(map){map.renderList=inside?[]:[...chunks.filter(m=>{const b=m.getBoundingInfo().boundingSphere;return Vector3.Distance(b.centerWorld,camera.position)<b.radiusWorld+27}),...active]}}
   }

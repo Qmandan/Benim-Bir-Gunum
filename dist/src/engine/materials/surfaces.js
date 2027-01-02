@@ -2,7 +2,7 @@ import {photoSample} from './photo-surfaces.js';
 import {windowPixel} from './window-surfaces.js';
 // Original, repeatable procedural surface maps. No network or third-party images.
 export const surfaces=Object.freeze({
- plain:{tile:1,roughness:.9}, 'facade-window':{tile:1,roughness:.84}, 'facade-balcony':{tile:1,roughness:.84}, 'facade-iron':{tile:1,roughness:.84}, 'facade-shop':{tile:1,roughness:.72}, 'window-clear':{tile:1,roughness:.25}, 'window-curtain':{tile:1,roughness:.29}, 'window-shutter':{tile:1,roughness:.35}, ashlar:{tile:1.55,roughness:.88}, concrete:{tile:2.3,roughness:.87}, canopy:{tile:1.4,roughness:.36}, plaster:{tile:1.4,roughness:.91}, asphalt:{tile:1.0,roughness:.94},
+ plain:{tile:1,roughness:.9}, denim:{tile:.24,roughness:.92}, skin:{tile:.3,roughness:.64}, hair:{tile:.18,roughness:.79}, 'auto-paint':{tile:2,roughness:.31,metallic:.12}, 'auto-glass':{tile:1,roughness:.19}, rubber:{tile:.18,roughness:.96}, 'facade-window':{tile:1,roughness:.84}, 'facade-balcony':{tile:1,roughness:.84}, 'facade-iron':{tile:1,roughness:.84}, 'facade-shop':{tile:1,roughness:.72}, 'window-clear':{tile:1,roughness:.25}, 'window-curtain':{tile:1,roughness:.29}, 'window-shutter':{tile:1,roughness:.35}, ashlar:{tile:1.55,roughness:.88}, concrete:{tile:2.3,roughness:.87}, canopy:{tile:1.4,roughness:.36}, plaster:{tile:1.4,roughness:.91}, asphalt:{tile:1.0,roughness:.94},
  paving:{tile:1.2,roughness:.85}, stone:{tile:1.0,roughness:.82}, glass:{tile:1,roughness:.16},
  roof:{tile:1.4,roughness:.87}, grass:{tile:1.2,roughness:.97}, foliage:{tile:.7,roughness:.96},
  water:{tile:2,roughness:.26}, earth:{tile:1.6,roughness:.98},
@@ -47,6 +47,12 @@ export function surfacePixels(name,size=128){
   }
   if(name==='textile'){const weave=(Math.sin(u*42*Math.PI*2)*Math.sin(v*42*Math.PI*2));k=216+weave*14+detail*15;h=.5+weave*.15;}
   if(name==='quilt'){const a=Math.abs(Math.sin((u+v)*Math.PI*4)),b=Math.abs(Math.sin((u-v)*Math.PI*4));const seam=Math.min(a,b);k=218+Math.min(1,seam*7)*24+(detail-.5)*12-28*Math.exp(-seam*30);h=.48+.15*Math.min(1,seam*6)}
+  if(name==='denim'){k=214+(Math.sin((u+v)*Math.PI*48)*Math.sin((u-v)*Math.PI*48))*13+detail*15;h=.5+detail*.10;}
+  if(name==='skin'){k=239+cloud*6+(detail-.5)*6;h=.5+detail*.024;}
+  if(name==='hair'){k=203+Math.sin(u*Math.PI*36+cloud*.5)*18+detail*14;h=.5+detail*.1;}
+  if(name==='auto-paint'){k=235+cloud*11+13*Math.sin(v*Math.PI);h=.5;}
+  if(name==='auto-glass'){k=135+v*96+cloud*17;r=.87;g=1.02;b=1.12;h=.5;}
+  if(name==='rubber'){k=202+detail*16+cloud*9;h=.5+detail*.12;}
   if(name==='paint'){k=237+cloud*8+(detail-.5)*11;h=.5+detail*.07}
   if(name==='steel'){k=191+40*Math.sin(v*Math.PI)+detail*12;h=.5+(detail-.5)*.045;r=.98;g=1;b=1.04;}
   if(name==='laminate'){k=230+cloud*12+(detail-.5)*8;h=.5+cloud*.04}
@@ -60,6 +66,10 @@ export function surfacePixels(name,size=128){
    if(name.startsWith('facade-'))rgb=photo;
    else if(name==='paving'){rgb=photo.map(c=>Math.min(255,c*1.15+12));h=.33+l/510}
    else if(name==='glass')rgb=photo.map((v,i)=>Math.min(255,v*.73+rgb[i]*.27));
+   else if(name==='wood'){const value=Math.min(255,95+l*.78);rgb=[value,value*.99,value*.975];h=.30+l/400;}
+   else if(name==='textile'){const value=Math.min(255,85+l*.79);rgb=[value,value,value];h=.29+l/430;}
+   else if(name==='ceramic'){const value=Math.min(255,36+l*.98);rgb=[value,value,value];h=.24+l/370;}
+   else if(name==='foliage'){const value=Math.min(255,95+l*1.18);rgb=[value,value,value];h=.25+l/410;}
    else{const baseline=name==='asphalt'?132:name==='plaster'?195:175;const m=Math.max(.45,Math.min(1.25,(l-baseline)*.004+1));rgb=rgb.map(v=>v*m);h=Math.max(.1,Math.min(.9,h+(l-baseline)*.002))}
   }
   if(name.startsWith('facade-')&&!photo){
