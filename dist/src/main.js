@@ -97,7 +97,7 @@ function showDayPlan(){
 }
 function settings(){
  const p=open('⚙️','Oyun ayarları','Telefonuna ve oynama biçimine uygun ayarları seç.');
- note(p,'v0.16.0 · '+(renderer.software?'Uyumlu çizici (CPU)':'Babylon.js (GPU)')+' · Fotoğrafik dokular: '+(renderer.photoTextures?'hazır':'yüklenemedi'));
+ note(p,'v0.17.0 · '+(renderer.software?'Uyumlu çizici (CPU)':'Babylon.js (GPU)')+' · Fotoğrafik dokular: '+(renderer.photoTextures?'hazır':'yüklenemedi'));
  note(p,'Grafik çizicisi');for(const [k,label] of [['auto','Otomatik (GPU)'],['cpu','Uyumlu (CPU)']])button(p,(preferences.graphicsEngine===k?'✓ ':'')+label,()=>{if(preferences.graphicsEngine!==k){preferences.graphicsEngine=k;writePreferences(preferences);save();window.location.reload()}});
  note(p,'Görsel kalite');for(const [k,label] of [['auto','Otomatik'],['low','Akıcı'],['high','Yüksek']])button(p,(preferences.quality===k?'✓ ':'')+label,()=>{preferences.quality=k;renderer.setQuality?.(k);writePreferences(preferences);settings()});
  button(p,preferences.easyWalk?'✓ Kolay yürüyüş':'Normal yürüyüş',()=>{preferences.easyWalk=!preferences.easyWalk;writePreferences(preferences);settings()});

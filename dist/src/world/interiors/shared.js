@@ -18,10 +18,10 @@ export function framedPicture(x,y,z,w,h,style=0){
 export function curtain(x,z,width,y=1.05,h=1.45){
  const edge=width/2-.20;
  matBox('steel',x,y+h+.08,z,width+.38,.045,.07,'#a5a9a5');
- for(const side of [-1,1])for(let i=0;i<5;i++){
-  let q=x+side*(edge-(i-2)*.082);
-  matBox('textile',q,y,z+.04+(i%2)*.027,.095,h,.075,i%2?'#ddd1c6':'#e9dfd3');
- }
+ for(const side of [-1,1])withSurface('textile',()=>{
+  const width=.49,at=(i,t)=>{const u=i/16,pleat=Math.cos(u*Math.PI*8)*.038;return [x+side*(edge+(u-.5)*width),y+t*h,z+.07+pleat*(.70+.30*t)]};
+  for(let i=0;i<16;i++)surfaceQuad(at(i,0),at(i+1,0),at(i+1,1),at(i,1),'#e6ddd0',.86+.14*Math.sin((i+.5)*Math.PI/4));
+ });
 }
 export function ceilingLight(x,z,y=2.86,w=1,d=.55){
  box(x,y+.04,z,w+.08,.09,d+.08,'#c7c1b4');

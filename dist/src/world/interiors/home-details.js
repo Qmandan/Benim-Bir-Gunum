@@ -22,8 +22,6 @@ export function homeDetails(){
  matBox('steel',-2.5,.99,-11.63,.052,.17,.055,'#bac8c9');
  matBox('steel',-2.5,1.14,-11.48,.052,.05,.32,'#b9c7c6');
  for(const x of [-2.94,-2.05])bottle(x,1.02,-11.28,'#cfe4db','#79a7a1',.75);
- matBox('ceramic',2.4,.69,-10.03,1.87,.10,.17,'#f1eee8');
- for(const x of [1.55,3.25])matBox('ceramic',x,.69,-11.2,.18,.10,2.40,'#f4f1e8');
  matBox('steel',2.65,.72,-12.22,.065,.29,.08,'#b6c3c3');matBox('steel',2.65,.98,-12.11,.065,.055,.27,'#b6c3c3');
  matBox('ceramic',2.75,.01,-6.14,.56,1.02,.43,'#f4f1e9');
  matBox('steel',2.82,1.04,-6.12,.15,.035,.08,'#b8c4c4');

@@ -136,3 +136,7 @@ Yakın apartmanların cephelerinde de özgün fotoğrafik atlas kullanılır; de
 ### v0.16.0 — Canlı dünya ve iç mekânlar
 
 İnsanların bağlı eklemleri, kıyafetleri, yüzleri ve yürüyüş pozları ayrı `world/life/models/person.js` modülünde. Araçlar `world/life/models/vehicle.js` içinde farklı kaporta, cam, kauçuk ve metal materyallerle modellenir. Babylon artık hareketli nesnelerde CPU çiziciyle aynı materyal gruplarını kullanır. Özgün üretilmiş ahşap parke, keten kumaş, seramik ve Akdeniz yaprak dokuları yerel atlas olarak yüklenir; çevrimdışı prosedürel yedekler korunur. Doğa, salon koltuğu, halı ve mutfak ayrıntıları geliştirilmiştir. Bunlar temsilî özgün modellerdir; gerçek insan fotoğrafları kullanılmaz.
+
+### v0.17.0 — Mekânsal ışık ve iç mekân detayları
+
+`engine/interior-lighting.js`: odalara bağlı pencere ve lamba konumları, saate bağlı ışık rengi, dış cephede yönlü güneş etkisi ve CPU temas gölgeleri. Babylon oda ışıkları mekâna girişte etkinleşir. Yakın dokularda daha ayrıntılı örnekleme, yüksek kalitede yumuşak filtreleme. `world/interiors/fixtures.js`: yuvarlatılmış lavabolar ve küvetler, ayrıca kumaş kıvrımları. Ayna yansıması henüz gerçek zamanlı değildir; modeller temsili ve özgündür.

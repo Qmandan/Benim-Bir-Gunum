@@ -1,3 +1,5 @@
+import {activeInteriorLights} from '../../dist/src/engine/interior-lighting.js';
+import {PointLight} from '@babylonjs/core/Lights/pointLight.js';
 import {makeAtmosphere,atmosphereKey} from '../../dist/src/engine/atmosphere.js';
 import {ShadowGenerator} from '@babylonjs/core/Lights/Shadows/shadowGenerator.js';
 import {spatialBatches,smoothNormals} from './mesh-batches.js';
@@ -52,6 +54,8 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
   hemi.intensity=.76;hemi.diffuse=new Color3(1,.98,.94);hemi.groundColor=new Color3(.72,.80,.82);
   const sun=new DirectionalLight('sun',new Vector3(-.48,-.88,.35),scene);
   sun.intensity=.60;sun.diffuse=new Color3(1,.87,.70);
+  const roomLights=Array.from({length:2},(_,i)=>{const p=new PointLight('room-fixture-'+i,Vector3.Zero(),scene);p.diffuse=new Color3(1,.93,.82);p.range=8;p.intensity=.0;p.setEnabled(false);return p});
+
   // Sky surrounding the camera: unlit, non-pickable, beyond the neighborhood.
   const dome=new Mesh('atmosphere',scene),domeData=new VertexData(),positions=[],uvs=[],indices=[];
   const cols=32,rows=16;
@@ -96,11 +100,21 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
   for(const group of spatialBatches(vertices,surfaceKinds))for(let i=0;i<group.raw.length;i+=stride){let mesh=buildMesh('neighborhood-'+group.name+'-'+group.tile+'-'+i,group.raw,i,Math.min(i+stride,group.raw.length),group.name);mesh.freezeWorldMatrix();chunks.push(mesh)}
   const pool=new Map();
   function update(frame){
-    const {eye,forward,sky,light,sunDirection,sunColor,entities=[],inside=false}=frame;
+    const {eye,forward,sky,light,sunDirection,sunColor,entities=[],inside=false,minutes=720}=frame;
     camera.position.copyFrom(cameraVector(eye));camera.setTarget(camera.position.add(cameraVector(forward)));camera.upVector.set(0,1,0);
     dome.setEnabled(!inside);if(!inside){const key=atmosphereKey(frame);if(key!==skyKey){skyTexture.update(makeAtmosphere(frame).rgba);skyKey=key}}
     scene.clearColor.set(sky[0],sky[1],sky[2],1);scene.fogColor.set(sky[0],sky[1],sky[2]);
-    hemi.intensity=.76*light;sun.intensity=.60*light;if(sunDirection)sun.direction.copyFrom(cameraVector(sunDirection).normalize());if(sunColor)sun.diffuse.set(...sunColor);
+    const interior=inside?activeInteriorLights(eye,minutes):null;
+    if(inside){
+      hemi.intensity=.54;hemi.diffuse.set(1,.97,.91);hemi.groundColor.set(.69,.65,.59);
+      sun.intensity=.24;sun.direction.set(.08,-1,.09);sun.diffuse.set(1,.96,.88);
+      scene.fogMode=Scene.FOGMODE_NONE;
+      roomLights.forEach((lamp,i)=>{const p=interior.lamps[i];lamp.setEnabled(!!p);if(p){lamp.position.set(...p);lamp.intensity=.68+.22*(1-interior.day);lamp.diffuse.set(1,.96-(interior.zone?.warm||0),.88-(interior.zone?.warm||0));}});
+    }else{
+      scene.fogMode=Scene.FOGMODE_LINEAR;hemi.intensity=.76*light;hemi.diffuse.set(1,.98,.94);hemi.groundColor.set(.72,.80,.82);
+      sun.intensity=.60*light;if(sunDirection)sun.direction.copyFrom(cameraVector(sunDirection).normalize());if(sunColor)sun.diffuse.set(...sunColor);
+      roomLights.forEach(lamp=>lamp.setEnabled(false));
+    }
     const active=[];let counters=new Map();for(let list of pool.values())for(let obj of list)obj.root.setEnabled(false);
     for(let entry of entities){
       let i=counters.get(entry.mesh)||0;counters.set(entry.mesh,i+1);
@@ -116,7 +130,13 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
       obj.root.rotation.y=entry.yaw||0;obj.root.setEnabled(true);
       for(const part of obj.parts){part.receiveShadows=!!shadows;active.push(part)}
     }
-    if(shadows){sun.position.copyFrom(camera.position.subtract(sun.direction.scale(38)));const map=shadows.getShadowMap();if(map){map.renderList=inside?[]:[...chunks.filter(m=>{const b=m.getBoundingInfo().boundingSphere;return Vector3.Distance(b.centerWorld,camera.position)<b.radiusWorld+27}),...active]}}
+    if(shadows){
+      const radius=inside?14:27;
+      sun.shadowFrustumSize=inside?20:42;sun.shadowMinZ=.5;sun.shadowMaxZ=inside?28:90;
+      sun.position.copyFrom(camera.position.subtract(sun.direction.scale(inside?9:38)));
+      const map=shadows.getShadowMap();
+      if(map)map.renderList=[...chunks.filter(m=>{const b=m.getBoundingInfo().boundingSphere;return Vector3.Distance(b.centerWorld,camera.position)<b.radiusWorld+radius}),...active];
+    }
   }
   return {scene,camera,chunks,materials,update,setQuality};
 }
