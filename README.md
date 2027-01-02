@@ -132,3 +132,7 @@ Babylon GPU çizicisi ve uyumlu CPU çizicisi aynı yüklenmiş fotoğrafik doku
 ### v0.15.0 — Sokak görselleri
 
 Yakın apartmanların cephelerinde de özgün fotoğrafik atlas kullanılır; denizlik, balkon tabanı, yan dönüşler ve girişler üç boyutludur. Cephe düzeni bina ve kat bazında değişir. Yeni modüller: `models/photo-frontage.js` ve `models/road-details.js`. Yol ızgaraları rota grafiğini değiştirmez. Araç kaporta ayrıntıları ve mobilde açılır görev kartı eklendi. Bina modelleri yaklaşık ve temsilidir; gerçek ev adresi veya birebir bina fotoğrafı kullanılmaz.
+
+### v0.16.0 — Canlı dünya ve iç mekânlar
+
+İnsanların bağlı eklemleri, kıyafetleri, yüzleri ve yürüyüş pozları ayrı `world/life/models/person.js` modülünde. Araçlar `world/life/models/vehicle.js` içinde farklı kaporta, cam, kauçuk ve metal materyallerle modellenir. Babylon artık hareketli nesnelerde CPU çiziciyle aynı materyal gruplarını kullanır. Özgün üretilmiş ahşap parke, keten kumaş, seramik ve Akdeniz yaprak dokuları yerel atlas olarak yüklenir; çevrimdışı prosedürel yedekler korunur. Doğa, salon koltuğu, halı ve mutfak ayrıntıları geliştirilmiştir. Bunlar temsilî özgün modellerdir; gerçek insan fotoğrafları kullanılmaz.

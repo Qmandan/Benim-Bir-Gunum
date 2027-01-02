@@ -6,12 +6,20 @@ function trunk(x,z,h,r,color){
 }
 const greens=[['#55774a','#6f9258','#8aab69'],['#657d5d','#91a57b','#a0b38a'],['#516e50','#648a59','#769663']];
 export function urbanTree(x,z,scale,variant){
- const kind=variant%3,c=greens[kind],y=1.24*scale;trunk(x,z,y+.45*scale,.11*scale,'#776851');
+ const kind=variant%3,c=greens[kind],y=1.24*scale;
+ withSurface('wood',()=>trunk(x,z,y+.45*scale,.11*scale,'#776851'));
  withSurface('foliage',()=>{
-  if(kind===2){ball(x,y+.47*scale,z,.40*scale,.93*scale,.41*scale,c[0],7,4);ball(x+.10*scale,y+.89*scale,z,.30*scale,.62*scale,.32*scale,c[1],6,3)}
-  else {
-   ball(x,y+.30*scale,z,.68*scale,.51*scale,.58*scale,c[0],7,3);
-   for(let i=0;i<2;i++){const a=i*Math.PI+variant*.7;ball(x+Math.cos(a)*.37*scale,y+(.39+i*.09)*scale,z+Math.sin(a)*.31*scale,.43*scale,.37*scale,.42*scale,c[(i+1)%3],6,3)}
+  if(kind===2){
+   ball(x-.04*scale,y+.44*scale,z,.38*scale,.73*scale,.40*scale,c[0],7,4);
+   ball(x+.10*scale,y+.88*scale,z+.07*scale,.30*scale,.55*scale,.30*scale,c[1],6,3);
+   ball(x-.11*scale,y+.24*scale,z-.13*scale,.28*scale,.40*scale,.30*scale,c[2],5,3);
+  }else{
+   // Overlapping asymmetric leaf clusters, preserving the old tree footprint and budget.
+   ball(x,y+.39*scale,z,.59*scale,.45*scale,.52*scale,c[0],7,3);
+   for(let i=0;i<3;i++){
+    const a=i*Math.PI*2/3+variant*.71,r=(i===1?.30:.40)*scale;
+    ball(x+Math.cos(a)*r,y+(.24+i*.14)*scale,z+Math.sin(a)*r,.39*scale,(.29+i*.038)*scale,.34*scale,c[(i+1)%3],5,3);
+   }
   }
  });
 }
