@@ -145,3 +145,8 @@ Yakın apartmanların cephelerinde de özgün fotoğrafik atlas kullanılır; de
 ### Deneysel animasyon motoru (ayrı geliştirme dalı)
 
 Ajian Motion 6.5 ile uyumlu 51 eklemli hareket okuyucusu, zaman örnekleme, ileri kinematik ve özgün karaktere hareket aktarımı. Sokak ve park NPC yürüyüşü yeni modülü kullanır; koşu, oturma ve selamlaşma test klipleri hazırdır. Ayrıntılar: [AJIAN_MOTION.md](docs/AJIAN_MOTION.md). Ajian karakter varlıkları kullanılmaz.
+
+
+### v0.18.0-dev — Fizik ve ses motoru (geliştirme dalı)
+
+20 depo değerlendirmesi ve kararlar: [ENGINE_TOOL_SELECTION.md](docs/ENGINE_TOOL_SELECTION.md). Rapier 0.21.0 yerel alanlarda kapsül çarpışma ve alt adımlı hareket, ZzFX bağımsız opt-in ses efektleri. Babylon.js ve Ajian Motion korunur. Gerçek sokak ağı, kayıt ve canlı v0.17.0 değişmez; yeni fizik motoru desteklenmezse eski hareket kontrolleri çalışır.
