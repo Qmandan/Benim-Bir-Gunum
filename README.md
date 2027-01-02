@@ -162,3 +162,7 @@ Park NPC'leri Recast ile önceden üretilen güvenli güzergâhları izler, dura
 ### v0.21.0-dev — Statik GLB model hattı (Faz 5)
 
 Blender'da üretilen beş özgün GLB (yatak, koltuk, park bankı, şemsiyeli masa, Park Kafe) glTF Transform ile ortak oyun geometrisine derlenir. GPU/CPU çizicisi aynı modelleri kullanır. Kaynak GLB'ler ayrı klasörde; mevcut harita, çarpışma ve canlı sürüm korunur. Ayrıntılar: [STATIC_MODEL_PIPELINE.md](docs/STATIC_MODEL_PIPELINE.md).
+
+### v0.22.0-dev — İnsan iskeleti ve karakter motoru (Faz 6)
+
+51 eklemli Blender GLB skin, MPFB2 CC0 baş geometrisi ve 47 ağırlıklandırılmış eklemle Ajian Motion hareketleri bükülen insan yüzeyine aktarılıyor. Park arkadaşları ve yakın sokak NPC'leri yeni modeli kullanıyor; uzak NPC'lerde hafif model korunuyor. [Teknik açıklama](docs/SKINNED_CHARACTER_ENGINE.md) · [Model ön izlemesi](docs/character-preview.jpg).

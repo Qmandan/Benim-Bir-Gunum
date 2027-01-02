@@ -15,7 +15,7 @@ jobs:
       - run: npm run world:routes
       - run: git diff --exit-code -- dist/src/world/life/generated/park-routes.js
       - run: npm run build
-      - run: git diff --exit-code -- dist/src/world/assets/generated
+      - run: git diff --exit-code -- dist/src/world/assets/generated dist/src/world/life/models/generated
       - run: npm test
       - run: find dist/src -name '*.js' -exec node --check {} \;
 

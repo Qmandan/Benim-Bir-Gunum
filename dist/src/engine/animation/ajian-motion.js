@@ -68,5 +68,6 @@ export function characterPoseFromSample(sample){
  // Place the lower foot at the model ground plane. Prop contacts and chair
  // alignment require a later interaction/IK stage, not arbitrary root motion.
  const lift=.105-Math.min(...legs.map(l=>l.ankle[1]));
- return {legs,arms,lift};
+ return {legs,arms,lift,joints:j};
 }
+
