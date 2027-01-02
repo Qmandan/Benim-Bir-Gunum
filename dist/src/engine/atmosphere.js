@@ -35,4 +35,4 @@ export function drawAtmosphere(raster,texture,{right,up,forward},focal){
 }
 // Outward/inward winding varies in legacy props; upward/side light for two-sided faces.
 export function faceNormal(points){const [a,b,c]=points,u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;return n.map(v=>v/l)}
-export function surfaceLight(normal,sun,inside=false){if(inside||!sun)return 1;const len=Math.hypot(...sun)||1;const d=Math.abs(normal.reduce((a,v,i)=>a+v*sun[i],0)/len);return .76+.30*d}
+export function surfaceLight(normal,sun,inside=false){if(inside)return .82+.18*Math.abs(normal[1]);if(!sun)return 1;const len=Math.hypot(...sun)||1;const d=Math.abs(normal.reduce((a,v,i)=>a+v*sun[i],0)/len);return .67+.48*d}

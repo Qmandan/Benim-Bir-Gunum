@@ -1,9 +1,16 @@
 import {urbanTree,plantedBed} from './vegetation.js';
 import {box,ball,strip,withSurface} from '../../../engine/geometry.js';
-import {data,citySegments,pointIn,isCity} from '../city-network.js';
+import {data,citySegments,pointIn,isCity,indexItems,closestOn} from '../city-network.js';
 import {clearFixture} from './landmarks.js';
 import {center} from './facade.js';
-const colors=['#608b59','#789d66','#527f5c','#91a96a'];
+const roadIndex=indexItems(citySegments,s=>[Math.min(s.pa[0],s.pb[0])-s.width,Math.max(s.pa[0],s.pb[0])+s.width,Math.min(s.pa[1],s.pb[1])-s.width,Math.max(s.pa[1],s.pb[1])+s.width]);
+export function curbRuns(s,side){
+ const n=s.cost,dx=(s.pb[0]-s.pa[0])/n,dz=(s.pb[1]-s.pa[1])/n,d=(s.width/2+.20)*side,at=t=>[s.pa[0]+dx*t-dz*d,s.pa[1]+dz*t+dx*d];
+ const good=p=>!roadIndex(...p).some(q=>q!==s&&q.road!==s.road&&Math.hypot(...closestOn(p,q.pa,q.pb).map((v,i)=>v-p[i]))<q.width*.5+.12);
+ const runs=[];let start=null,last=null;const steps=Math.ceil(n/.42);
+ for(let i=0;i<=steps;i++){const p=at(i/steps*n);if(good(p)){start??=p;last=p}else if(start){if(Math.hypot(last[0]-start[0],last[1]-start[1])>.12)runs.push([start,last]);start=last=null}}
+ if(start&&Math.hypot(last[0]-start[0],last[1]-start[1])>.12)runs.push([start,last]);return runs
+}
 export function parkTrees(fixtures=[]){
  let count=0;
  for(const park of data.parks){
@@ -24,8 +31,7 @@ export function streetDetails(fixtures=[]){
   const dx=s.pb[0]-s.pa[0],dz=s.pb[1]-s.pa[1],n=s.cost,ox=-dz/n,oz=dx/n;
   // Continuous pale walking edge and curb; geometry only, unchanged route graph.
   for(const side of [-1,1]){
-   const d=(s.width/2+.20)*side,a=[s.pa[0]+ox*d,s.pa[1]+oz*d],b=[s.pb[0]+ox*d,s.pb[1]+oz*d];
-   strip(a,b,.12,.052,'#b2a99b');
+   for(const [a,b] of curbRuns(s,side))withSurface('concrete',()=>strip(a,b,.12,.052,'#bab6af'));
   }
   // Aegean street greenery, placed only in unobstructed space.
   if(trees<95&&s.cost>6&&s.a%3===0){

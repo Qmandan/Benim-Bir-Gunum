@@ -49,9 +49,9 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
   camera.fovMode=0;
   scene.activeCamera=camera;
   const hemi=new HemisphericLight('sky',new Vector3(0,1,0),scene);
-  hemi.intensity=.92;hemi.diffuse=new Color3(1,.98,.94);hemi.groundColor=new Color3(.72,.80,.82);
+  hemi.intensity=.76;hemi.diffuse=new Color3(1,.98,.94);hemi.groundColor=new Color3(.72,.80,.82);
   const sun=new DirectionalLight('sun',new Vector3(-.48,-.88,.35),scene);
-  sun.intensity=.4;sun.diffuse=new Color3(1,.87,.70);
+  sun.intensity=.60;sun.diffuse=new Color3(1,.87,.70);
   // Sky surrounding the camera: unlit, non-pickable, beyond the neighborhood.
   const dome=new Mesh('atmosphere',scene),domeData=new VertexData(),positions=[],uvs=[],indices=[];
   const cols=32,rows=16;
@@ -64,8 +64,8 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
   let skyKey='',quality='auto',shadows=null;
   function setQuality(value){
     quality=value;
-    if(value==='high'&&!shadows){sun.shadowFrustumSize=42;sun.shadowMinZ=.5;sun.shadowMaxZ=90;shadows=new ShadowGenerator(1024,sun);shadows.bias=.0015;shadows.normalBias=.06;shadows.usePoissonSampling=true;shadows.darkness=.28}
-    if(value!=='high'&&shadows){shadows.dispose();shadows=null}
+    if(value!=='low'&&!shadows){sun.shadowFrustumSize=42;sun.shadowMinZ=.5;sun.shadowMaxZ=90;shadows=new ShadowGenerator(value==='high'?1024:512,sun);shadows.bias=.0015;shadows.normalBias=.06;shadows.usePoissonSampling=true;shadows.darkness=.28}
+    if(value==='low'&&shadows){shadows.dispose();shadows=null}
     for(const mesh of chunks)mesh.receiveShadows=!!shadows;
   }
   const mat=new StandardMaterial('world-vertex-material',scene);
@@ -75,18 +75,18 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
   const materials=new Map([['plain',mat]]);
   function materialFor(name){
     if(materials.has(name))return materials.get(name);
-    const {rgba,normal,size}=surfacePixels(name),config=surfaces[name];
+    const {rgba,normal,size}=surfacePixels(name,256),config=surfaces[name];
     const m=new PBRMaterial('surface-'+name,scene);
     m.albedoTexture=RawTexture.CreateRGBATexture(rgba,size,size,scene,true,false,Texture.TRILINEAR_SAMPLINGMODE);
     m.albedoTexture.wrapU=Texture.WRAP_ADDRESSMODE;m.albedoTexture.wrapV=Texture.WRAP_ADDRESSMODE;
     m.albedoTexture.anisotropicFilteringLevel=4;
-    if(name!=='glass'){
+    if(name!=='glass'&&!name.startsWith('window-')&&!name.startsWith('facade-')){
       m.bumpTexture=RawTexture.CreateRGBATexture(normal,size,size,scene,true,false,Texture.TRILINEAR_SAMPLINGMODE);
       m.bumpTexture.gammaSpace=false;m.bumpTexture.level=.48;
     }
     m.albedoColor=Color3.White();m.metallic=0;m.roughness=config.roughness;
     m.backFaceCulling=false;m.twoSidedLighting=true;
-    m.emissiveColor=new Color3(.045,.045,.045);
+    m.emissiveColor=new Color3(.035,.035,.035);
     m.environmentIntensity=.45;m.directIntensity=1.35;
     materials.set(name,m);return m;
   }
@@ -100,7 +100,7 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
     camera.position.copyFrom(cameraVector(eye));camera.setTarget(camera.position.add(cameraVector(forward)));camera.upVector.set(0,1,0);
     dome.setEnabled(!inside);if(!inside){const key=atmosphereKey(frame);if(key!==skyKey){skyTexture.update(makeAtmosphere(frame).rgba);skyKey=key}}
     scene.clearColor.set(sky[0],sky[1],sky[2],1);scene.fogColor.set(sky[0],sky[1],sky[2]);
-    hemi.intensity=.92*light;sun.intensity=.4*light;if(sunDirection)sun.direction.copyFrom(cameraVector(sunDirection).normalize());if(sunColor)sun.diffuse.set(...sunColor);
+    hemi.intensity=.76*light;sun.intensity=.60*light;if(sunDirection)sun.direction.copyFrom(cameraVector(sunDirection).normalize());if(sunColor)sun.diffuse.set(...sunColor);
     const active=[];let counters=new Map();for(let list of pool.values())for(let obj of list)obj.setEnabled(false);
     for(let entry of entities){
       let i=counters.get(entry.mesh)||0;counters.set(entry.mesh,i+1);

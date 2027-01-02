@@ -27,9 +27,9 @@ export function makeRaster(width,height){
     const inv=a[2]+u*z1+v*z2;if(inv<=depth[i])continue;depth[i]=inv;
     let tr=1,tg=1,tb=1;if(tex){const tx=(a[3]+u*du1+v*du2)/inv,ty=(a[4]+u*dv1+v*dv2)/inv;
      const ix=Math.min(size-1,Math.floor((tx-Math.floor(tx))*size)),iy=Math.min(size-1,Math.floor((ty-Math.floor(ty))*size)),p=(iy*size+ix)*4;
-     tr=.31+.69*tex[p]/255;tg=.31+.69*tex[p+1]/255;tb=.31+.69*tex[p+2]/255;
+     tr=.16+.84*tex[p]/255;tg=.16+.84*tex[p+1]/255;tb=.16+.84*tex[p+2]/255;
     }
-    let shade=1;if(shadow){const xx=Math.floor(((a[5]+u*wx1+v*wx2)/inv-shadow.ox)*shadow.unit),zz=Math.floor(((a[6]+u*wz1+v*wz2)/inv-shadow.oz)*shadow.unit);if(xx>=0&&zz>=0&&xx<shadow.grid&&zz<shadow.grid)shade=1-shadow.pixels[(zz*shadow.grid+xx)*4+3]/255*.25;}
+    let shade=1;if(shadow){const xx=Math.floor(((a[5]+u*wx1+v*wx2)/inv-shadow.ox)*shadow.unit),zz=Math.floor(((a[6]+u*wz1+v*wz2)/inv-shadow.oz)*shadow.unit);if(xx>=0&&zz>=0&&xx<shadow.grid&&zz<shadow.grid)shade=1-shadow.pixels[(zz*shadow.grid+xx)*4+3]/255*(shadow.strength??.25);}
     const p=i*4;rgba[p]=clamp(color[0]*tr*shade);rgba[p+1]=clamp(color[1]*tg*shade);rgba[p+2]=clamp(color[2]*tb*shade);rgba[p+3]=255;
    }
   }

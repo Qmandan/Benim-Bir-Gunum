@@ -5,10 +5,10 @@ import {matBox,curtain,framedPicture,bookStack,ceilingLight,potPlant,bottle,dish
 export function homeDetails(){
  // Bedroom: pleated curtains, cover stitching, headboard, bedside study area.
  curtain(-8,-12.65,2.6);
- matBox('textile',-10.3,.888,-9.92,1.78,.035,1.99,'#cdb1d6');
- for(let z of [-10.45,-9.60,-9.15])box(-10.3,.927,z,1.75,.009,.023,'#e5d0e8');
- matBox('textile',-10.31,.92,-11.55,1.55,.085,.48,'#f2eee5');
- matBox('wood',-10.3,.56,-12.12,2.28,.64,.12,'#ad927f');
+ // Bedside timber skirting and cloth headboard stitching.
+ for(const x of [-10.96,-10.52,-10.08,-9.64])ball(x,.99,-12.02,.031,.031,.016,'#957c9e',8,4);
+ for(const z of [-12.79])matBox('wood',-8,.052,z,7.65,.12,.065,'#cab6a5');
+ for(const x of [-11.86,-4.14])matBox('wood',x,.052,-8.5,.065,.12,8.55,'#cab6a5');
  for(let i=0;i<3;i++)matBox('wood',-5.1,.14+i*.20,-5.94,1.15,.17,.045,'#d6b9cf');
  bookStack(-6.35,.78,-11.85,['#a0b5be','#dba88c','#d6c3a5']);
  cyl(-5.53,.78,-11.88,.10,.04,'#a4aaa8');cyl(-5.53,.82,-11.88,.025,.36,'#929d9a');cyl(-5.53,1.16,-11.88,.15,.17,'#d6c29b',.08);
