@@ -42,7 +42,7 @@ function wheel(x,z,side){
  }
 }
 export function carMesh(variant){
- const col=colors[variant%colors.length],glass='#527887';
+ const col=colors[variant%colors.length],glass='#526d75';
  return mesh(()=>{
  // Beveled body panels and distinct hood / bumpers within previous road envelope.
  const rings=[[-1.08,.42,.23,.35],[-.95,.51,.18,.43],[-.61,.53,.17,.46],[.60,.53,.17,.46],[.97,.50,.18,.43],[1.08,.42,.23,.35]];
@@ -51,7 +51,7 @@ export function carMesh(variant){
   const a=profile(rings[j-1]),b=profile(rings[j]);for(let i=0;i<8;i++){const k=(i+1)%8;surfaceQuad(a[i],a[k],b[k],b[i],col,.80+(i%4)*.07)}
  }
  box(0,.21,-1.078,.84,.135,.035,col);box(0,.21,1.078,.84,.135,.035,col);
- const roofEnd=variant%2?.49:.40;
+ const roofEnd=variant%3===0?.53:variant%3===1?.40:.30;
  surfaceQuad([-.40,.46,-.62],[.40,.46,-.62],[.32,.84,-.25],[-.32,.84,-.25],glass);
  surfaceQuad([-.40,.46,.72],[.40,.46,.72],[.32,.84,roofEnd],[-.32,.84,roofEnd],glass);
  for(const side of [-1,1]){
@@ -63,7 +63,18 @@ export function carMesh(variant){
   box(side*.519,.42,.14,.025,.028,.14,'#d9dcd4');
   box(side*.529,.24,0,.020,.035,.90,'#747b7b');
  }
- box(0,.83,(roofEnd-.25)/2,.66,.047,roofEnd+.25,col);box(0,.26,-1.10,.38,.10,.028,'#46545b');box(0,.25,1.10,.32,.09,.025,'#eaece2');
+ box(0,.83,(roofEnd-.25)/2,.66,.047,roofEnd+.25,col);box(0,.26,-1.10,.38,.10,.028,'#343f43');
+ box(0,.24,1.10,.32,.09,.025,'#eaece2');
+ box(0,.23,-1.111,.23,.055,.014,'#e6e7dd');
+ for(let n=-2;n<=2;n++)box(n*.06,.292,-1.118,.027,.014,.008,'#718083');
+ // Body seams, wheel arches and highlights enhance the existing road envelope.
+ for(const side of [-1,1]){
+  surfaceQuad([side*.527,.23,-.43],[side*.527,.43,-.43],[side*.527,.43,-.45],[side*.527,.23,-.45],'#667474');
+  surfaceQuad([side*.527,.23,.25],[side*.527,.43,.25],[side*.527,.43,.27],[side*.527,.23,.27],'#667474');
+  box(side*.31,.369,-1.092,.19,.017,.018,'#e9f3ee');
+  box(side*.31,.362,1.092,.18,.018,.018,'#ee7772');
+ }
+
  });
 }
 export function shadowMesh(w,d){return mesh(()=>{const n=14;for(let i=0;i<n;i++){const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;surfaceQuad([0,0,0],[Math.cos(a)*w/2,0,Math.sin(a)*d/2],[Math.cos(b)*w/2,0,Math.sin(b)*d/2],[0,0,0],'#626e6a',.74)}})}
