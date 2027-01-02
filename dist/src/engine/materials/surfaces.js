@@ -2,7 +2,7 @@ import {photoSample} from './photo-surfaces.js';
 import {windowPixel} from './window-surfaces.js';
 // Original, repeatable procedural surface maps. No network or third-party images.
 export const surfaces=Object.freeze({
- plain:{tile:1,roughness:.9}, denim:{tile:.24,roughness:.92}, skin:{tile:.3,roughness:.64}, hair:{tile:.18,roughness:.79}, 'auto-paint':{tile:2,roughness:.31,metallic:.12}, 'auto-glass':{tile:1,roughness:.19}, rubber:{tile:.18,roughness:.96}, 'facade-window':{tile:1,roughness:.84}, 'facade-balcony':{tile:1,roughness:.84}, 'facade-iron':{tile:1,roughness:.84}, 'facade-shop':{tile:1,roughness:.72}, 'window-clear':{tile:1,roughness:.25}, 'window-curtain':{tile:1,roughness:.29}, 'window-shutter':{tile:1,roughness:.35}, ashlar:{tile:1.55,roughness:.88}, concrete:{tile:2.3,roughness:.87}, canopy:{tile:1.4,roughness:.36}, plaster:{tile:1.4,roughness:.91}, asphalt:{tile:1.0,roughness:.94},
+ plain:{tile:1,roughness:.9}, mirror:{tile:1,roughness:.13,metallic:.12}, denim:{tile:.24,roughness:.92}, skin:{tile:.3,roughness:.64}, hair:{tile:.18,roughness:.79}, 'auto-paint':{tile:2,roughness:.31,metallic:.12}, 'auto-glass':{tile:1,roughness:.19}, rubber:{tile:.18,roughness:.96}, 'facade-window':{tile:1,roughness:.84}, 'facade-balcony':{tile:1,roughness:.84}, 'facade-iron':{tile:1,roughness:.84}, 'facade-shop':{tile:1,roughness:.72}, 'window-clear':{tile:1,roughness:.25}, 'window-curtain':{tile:1,roughness:.29}, 'window-shutter':{tile:1,roughness:.35}, ashlar:{tile:1.55,roughness:.88}, concrete:{tile:2.3,roughness:.87}, canopy:{tile:1.4,roughness:.36}, plaster:{tile:1.4,roughness:.91}, asphalt:{tile:1.0,roughness:.94},
  paving:{tile:1.2,roughness:.85}, stone:{tile:1.0,roughness:.82}, glass:{tile:1,roughness:.16},
  roof:{tile:1.4,roughness:.87}, grass:{tile:1.2,roughness:.97}, foliage:{tile:.7,roughness:.96},
  water:{tile:2,roughness:.26}, earth:{tile:1.6,roughness:.98},
@@ -59,6 +59,7 @@ export function surfacePixels(name,size=128){
   if(name==='roof'){let seam=Math.min((u*8)%1,1-(u*8)%1);k=seam<.045?152:207+cloud*25+(detail-.5)*21;h=seam<.045?.3:.6+detail*.1}
   if(name==='grass'||name==='foliage'){k=145+cloud*47+detail*30+large*16;h=cloud*.55+detail*.4;r=.92;g=1.05;b=.89;}
   if(name==='earth'){k=197+cloud*24+detail*25;h=.25+detail*.25+cloud*.2}
+  if(name==='mirror'){k=170+v*43+cloud*15+Math.exp(-Math.abs(u-.67)*9)*24;r=.94;g=1.02;b=1.04;h=.5;}
   if(name==='glass'){const horizon=.34+.10*Math.sin(u*Math.PI*2),reflection=smooth(u*5,v*5,5,62),skyline=Math.floor(u*7)%3*.035;const top=v>horizon+skyline;k=top?181+v*49+reflection*18:112+v*46+cloud*15;const glint=Math.exp(-Math.abs(v-(.73-u*.22))*25);k+=glint*25;h=.5;r=.92;g=1.035;b=1.13;}
   if(name==='water'){k=213+17*Math.sin((v*4+cloud*.5)*Math.PI*2)+detail*12;h=.5+Math.sin((v*4+cloud*.5)*Math.PI*2)*.15;r=.9;g=1.02;b=1.05}
   let rgb=[k*r,k*g,k*b],photo=photoSample(name,u,1-v);
@@ -92,7 +93,7 @@ export function surfacePixels(name,size=128){
 export function surfaceUV(points,name){
  const [a,b,c]=points,e=b.map((n,i)=>n-a[i]),f=c.map((n,i)=>n-a[i]),n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]].map(Math.abs),tile=surfaces[name]?.tile||1;
  let uv=points.map(p=>n[1]>=n[0]&&n[1]>=n[2]?[p[0]/tile,p[2]/tile]:n[0]>n[2]?[p[2]/tile,p[1]/tile]:[p[0]/tile,p[1]/tile]);
- if(name==='glass'||name.startsWith('window-')||name.startsWith('facade-')){
+ if(name==='glass'||name==='mirror'||name.startsWith('window-')||name.startsWith('facade-')){
   const xs=uv.map(p=>p[0]),ys=uv.map(p=>p[1]),minX=Math.min(...xs),minY=Math.min(...ys),w=Math.max(...xs)-minX||1,h=Math.max(...ys)-minY||1;
   uv=uv.map(([x,y])=>[(x-minX)/w,(y-minY)/h]);
  }
