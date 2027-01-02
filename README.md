@@ -128,3 +128,7 @@ Günün saatine göre panoramik gökyüzü, hava durumu, bina gölgeleri, yükse
 ### v0.14.1 — Mobil grafik düzeltmesi
 
 Babylon GPU çizicisi ve uyumlu CPU çizicisi aynı yüklenmiş fotoğrafik dokuları kullanır. Beyaza taşan gökyüzü düzeltildi. Ayarlarda sürüm, çizici ve doku yüklenme durumu görünür. GPU uyumsuzsa fotoğrafik CPU çizicisine geçilir; oyuncu da ayarlardan bunu seçebilir. Oyun kaydı korunur. GitHub Pages derlemesi içerik özetiyle adlandırılmış modüller kullanır.
+
+### v0.15.0 — Sokak görselleri
+
+Yakın apartmanların cephelerinde de özgün fotoğrafik atlas kullanılır; denizlik, balkon tabanı, yan dönüşler ve girişler üç boyutludur. Cephe düzeni bina ve kat bazında değişir. Yeni modüller: `models/photo-frontage.js` ve `models/road-details.js`. Yol ızgaraları rota grafiğini değiştirmez. Araç kaporta ayrıntıları ve mobilde açılır görev kartı eklendi. Bina modelleri yaklaşık ve temsilidir; gerçek ev adresi veya birebir bina fotoğrafı kullanılmaz.

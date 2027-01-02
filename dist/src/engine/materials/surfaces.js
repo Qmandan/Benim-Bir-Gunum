@@ -62,7 +62,14 @@ export function surfacePixels(name,size=128){
    else if(name==='glass')rgb=photo.map((v,i)=>Math.min(255,v*.73+rgb[i]*.27));
    else{const baseline=name==='asphalt'?132:name==='plaster'?195:175;const m=Math.max(.45,Math.min(1.25,(l-baseline)*.004+1));rgb=rgb.map(v=>v*m);h=Math.max(.1,Math.min(.9,h+(l-baseline)*.002))}
   }
-  if(name.startsWith('facade-')&&!photo){rgb=(u>.22&&u<.78&&v>.18&&v<.84)?windowPixel(name==='facade-window'?'window-shutter':'window-clear',(u-.22)/.56,(v-.18)/.66):[224,219,209];h=.5}
+  if(name.startsWith('facade-')&&!photo){
+   const balcony=name==='facade-balcony'||name==='facade-iron',shop=name==='facade-shop';
+   const left=shop?.095:.18,right=1-left,bottom=shop?.08:balcony?.12:.24,top=.87;
+   const wall=name==='facade-iron'?[205,169,145]:[224,219,209];
+   rgb=u>left&&u<right&&v>bottom&&v<top?windowPixel(name==='facade-window'?'window-shutter':'window-clear',(u-left)/(right-left),(v-bottom)/(top-bottom)):wall;
+   if(balcony&&v>.11&&v<.45&&(v>.42||v<.15||Math.min((u*8)%1,1-(u*8)%1)<.075))rgb=name==='facade-iron'?[65,68,64]:[116,132,134];
+   if(shop&&v>.83)rgb=[125,104,83];h=.5;
+  }
   if(name.startsWith('window-')){rgb=windowPixel(name,u,v,photoSample('glass',u,1-v)||[117,159,183]);h=.5}
   let i=(y*size+x)*4;rgba[i]=clamp(rgb[0]);rgba[i+1]=clamp(rgb[1]);rgba[i+2]=clamp(rgb[2]);rgba[i+3]=255;height[y*size+x]=h;
  }

@@ -17,3 +17,16 @@
 #trafficHint{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:6;background:#fffaf0;color:#234a50;border-radius:16px;padding:10px 15px;text-align:center;font-size:clamp(12px,2.2vw,16px);font-weight:700;max-width:55%;box-shadow:0 3px 15px #263c4d30;pointer-events:none}#trafficHint[hidden]{display:none}@media(max-width:600px){#trafficHint{top:31%;max-width:80%;width:max-content}}
 
 .minigame-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:8px 0 12px}.game-tile{border:0;border-radius:15px;min-height:65px;background:#e5f1e8;color:#275b5c;font-size:28px;font-weight:800;box-shadow:0 3px 0 #b9d4c3;cursor:pointer}.game-tile:disabled{background:#cde5d7;opacity:.8;box-shadow:none}.hopscotch{grid-template-columns:repeat(2,minmax(0,1fr))}.hopscotch .game-tile{min-height:52px;background:#fbe5b8;color:#7c5d35}.hopscotch .game-tile:disabled{background:#cde5d7;color:#35695b}
+
+/* Compact mobile discovery panel: the world stays visible, details are one tap away. */
+#tasktoggle{display:none}
+@media(max-width:600px){
+ .task{padding:8px 9px;min-height:58px}
+ .tasktop{gap:5px}
+ .tasktop>span{font-size:19px;padding:5px}
+ .tasktop small{font-size:9px;letter-spacing:.35px}
+ .tasktop button{flex-shrink:0}
+ #tasktoggle{display:block;font-size:21px;width:30px;height:34px}
+ .task:not(.expanded) p,.task:not(.expanded) .progress,.task:not(.expanded) .taskfoot{display:none}
+ .task.expanded p{font-size:14px}
+}
