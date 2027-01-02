@@ -1,6 +1,8 @@
 import {vehicleRoutes,walkRoutes,segmentPoint} from './routes.js';
 import {signalPhase,signalEntities,crossingHint} from './traffic.js';
-import {humanMesh,carMesh,shadowMesh} from './models.js';
+import {carMesh,shadowMesh} from './models.js';
+import {animatedHumanMesh} from './models/person.js';
+import {getMotion} from '../../engine/animation/ajian-motion.js';
 import {isCity} from '../osm/city-network.js';
 import {free} from '../../engine/navigation.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -37,7 +39,10 @@ export function parkChildren(time){return playAreas.map((p,i)=>{
 export function createNeighborhoodLife(){
  const cars=vehicleRoutes.map(makeCar),humans=new Map(),vehicles=new Map(),shadows=[shadowMesh(.52,.38),shadowMesh(1.12,2.2)];
  let seconds=0,children=[];
- const human=(v,f,child)=>{const k=v+':'+f+':'+child;if(!humans.has(k))humans.set(k,humanMesh(v,f,child));return humans.get(k)};
+ // Twelve stable phases per gait (six outfits, two sizes), at most 144
+ // walk meshes. Stable identity also bounds the Babylon geometry pool.
+ const human=(v,time,child,name='walk')=>{const duration=getMotion(name).duration,steps=12,f=Math.floor(((time%duration+duration)%duration)/duration*steps),k=v+':'+name+':'+f+':'+child;
+  if(!humans.has(k))humans.set(k,animatedHumanMesh(v,name,f/steps*duration,child));return humans.get(k)};
  const vehicle=v=>{if(!vehicles.has(v))vehicles.set(v,carMesh(v));return vehicles.get(v)};
  function render(dt,x,z,active,lighting){
   if(active)seconds+=dt;
@@ -52,14 +57,15 @@ export function createNeighborhoodLife(){
    const positions=nearby.map(carPosition);
    for(let i=0;i<nearby.length;i++){const c=nearby[i];if(active)stepCar(c,dt,seconds,[x,z],positions.filter((_,j)=>i!==j));const [px,pz]=carPosition(c),angle=carYaw(c);add({mesh:vehicle(c.route.index%6),x:px,z:pz,y:.05,yaw:angle},true)}
    const walks=walkRoutes.filter(r=>dist(x,z,r.center)<45).map(r=>({r,p:walkPosition(r,seconds)})).sort((a,b)=>dist(x,z,[a.p.x,a.p.z])-dist(x,z,[b.p.x,b.p.z])).slice(0,14);
-   for(const {r,p} of walks){const child=r.index%7===0,frame=Math.floor(seconds*5+r.index)%4;add({mesh:human(r.index%6,frame,child),...p,y:.055})}
+   for(const {r,p} of walks){const child=r.index%7===0,phase=seconds*(.72+(r.index%4)*.09)/(1.18*(child?.73:1))+r.index*.19;add({mesh:human(r.index%6,phase,child),...p,y:.055})}
    entities.push(...signalEntities(seconds,x,z));
   }else if(x>33&&x<52&&z>8&&z<24){
    children=parkChildren(seconds);
-   for(const p of children)add({mesh:human(p.variant,Math.floor(seconds*7)%4,true),x:p.x,z:p.z,y:.08,yaw:p.yaw},false,.072);
+   for(const p of children)add({mesh:human(p.variant,seconds*.98+p.variant*.19,true),x:p.x,z:p.z,y:.08,yaw:p.yaw},false,.072);
   }
   return entities;
  }
  function friends(x,z){return children.filter(p=>Math.hypot(x-p.x,z-p.z)<1.75).map(p=>({id:p.id,x:p.x,z:p.z,label:'Arkadaşım '+p.name,icon:'👋',region:'Park Kafe · Çocuk parkı',d:Math.hypot(x-p.x,z-p.z),actions:[{id:p.id+'-hello',icon:'👋',name:'Selamlaş',message:p.name+': Merhaba! Birlikte oynamak çok güzel.',delta:[0,0,8,0]},{id:p.id+'-play',icon:'🤝',name:'Birlikte seksek oyna',special:'hopscotch',message:p.name+': Harika bir oyun!',delta:[-2,0,12,0]}]}))}
  return {render,friends,hint:(x,z)=>isCity(x,z)?crossingHint(seconds,x,z):null};
 }
+

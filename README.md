@@ -140,3 +140,8 @@ Yakın apartmanların cephelerinde de özgün fotoğrafik atlas kullanılır; de
 ### v0.17.0 — Mekânsal ışık ve iç mekân detayları
 
 `engine/interior-lighting.js`: odalara bağlı pencere ve lamba konumları, saate bağlı ışık rengi, dış cephede yönlü güneş etkisi ve CPU temas gölgeleri. Babylon oda ışıkları mekâna girişte etkinleşir. Yakın dokularda daha ayrıntılı örnekleme, yüksek kalitede yumuşak filtreleme. `world/interiors/fixtures.js`: yuvarlatılmış lavabolar ve küvetler, ayrıca kumaş kıvrımları. Ayna yansıması henüz gerçek zamanlı değildir; modeller temsili ve özgündür.
+
+
+### Deneysel animasyon motoru (ayrı geliştirme dalı)
+
+Ajian Motion 6.5 ile uyumlu 51 eklemli hareket okuyucusu, zaman örnekleme, ileri kinematik ve özgün karaktere hareket aktarımı. Sokak ve park NPC yürüyüşü yeni modülü kullanır; koşu, oturma ve selamlaşma test klipleri hazırdır. Ayrıntılar: [AJIAN_MOTION.md](docs/AJIAN_MOTION.md). Ajian karakter varlıkları kullanılmaz.
