@@ -1,9 +1,10 @@
 import {vehicleRoutes,walkRoutes,segmentPoint} from './routes.js';
 import {signalPhase,signalEntities,crossingHint} from './traffic.js';
 import {carMesh,shadowMesh} from './models.js';
-import {animatedHumanMesh,posedHumanMesh} from './models/person.js';
+import {animatedHumanMesh,posedHumanMesh,humanMesh} from './models/person.js';
 import {greetingPose} from '../../engine/animation/transitions.js';
 import {createParkSocial} from './park-social.js';
+import {parkRoutine} from './park-routine.js';
 import {getMotion} from '../../engine/animation/ajian-motion.js';
 import {isCity} from '../osm/city-network.js';
 import {free} from '../../engine/navigation.js';
@@ -33,13 +34,9 @@ export function walkPosition(route,time){
  const d=.7+(dir===1?progress:2*len-progress);
  const [x,z]=segmentPoint(s,d,route.lateral);return {x,z,yaw:-heading(s)-(dir===-1?Math.PI:0)};
 }
-const playAreas=[{name:'Zeynep',x:41,z:14.6,rx:1.05,rz:.70,phase:0},{name:'Mert',x:43.6,z:15.0,rx:.85,rz:.55,phase:2}];
-export function parkChildren(time){return playAreas.map((p,i)=>{
- const t=time*.9+p.phase,x=p.x+Math.cos(t)*p.rx,z=p.z+Math.sin(t)*p.rz;
- return {id:'park-live-'+i,name:p.name,x:free(x,z)?x:p.x,z:free(x,z)?z:p.z,yaw:-Math.atan2(-Math.sin(t)*p.rx,-Math.cos(t)*p.rz),variant:i+1};
-})}
+export const parkChildren=parkRoutine;
 export function createNeighborhoodLife(){
- const cars=vehicleRoutes.map(makeCar),humans=new Map(),gestureMeshes=new Map(),vehicles=new Map(),shadows=[shadowMesh(.52,.38),shadowMesh(1.12,2.2)];
+ const cars=vehicleRoutes.map(makeCar),humans=new Map(),gestureMeshes=new Map(),idleMeshes=new Map(),vehicles=new Map(),shadows=[shadowMesh(.52,.38),shadowMesh(1.12,2.2)];
  let seconds=0,children=[];
  const social=createParkSocial(parkChildren,{canReach:(x,z,a,b)=>{const n=Math.ceil(Math.hypot(a-x,b-z)/.15);for(let i=1;i<n;i++)if(!free(x+(a-x)*i/n,z+(b-z)*i/n))return false;return true}});
  // Twelve stable phases per gait (six outfits, two sizes), at most 144
@@ -64,7 +61,7 @@ export function createNeighborhoodLife(){
    entities.push(...signalEntities(seconds,x,z));
   }else if(x>33&&x<52&&z>8&&z<24){
    children=social.update(seconds);
-   for(const p of children){let m;if(p.gesture){const k='greet:'+p.variant+':'+p.gesture.key;if(gestureMeshes.has(k)){m=gestureMeshes.get(k);gestureMeshes.delete(k)}else{m=posedHumanMesh(p.variant,greetingPose(p.gesture),true);if(gestureMeshes.size>=48)gestureMeshes.delete(gestureMeshes.keys().next().value)}gestureMeshes.set(k,m)}else m=human(p.variant,p.clock*.98+p.variant*.19,true);
+   for(const p of children){let m;if(p.gesture){const k='greet:'+p.variant+':'+p.gesture.key;if(gestureMeshes.has(k)){m=gestureMeshes.get(k);gestureMeshes.delete(k)}else{m=posedHumanMesh(p.variant,greetingPose(p.gesture),true);if(gestureMeshes.size>=48)gestureMeshes.delete(gestureMeshes.keys().next().value)}gestureMeshes.set(k,m)}else if(p.behavior==='rest'){if(!idleMeshes.has(p.variant))idleMeshes.set(p.variant,humanMesh(p.variant,0,true));m=idleMeshes.get(p.variant)}else m=human(p.variant,p.clock*.98+p.variant*.19,true);
     add({mesh:m,x:p.x,z:p.z,y:.08,yaw:p.yaw},false,.072)}
   }
   return entities;
@@ -72,4 +69,5 @@ export function createNeighborhoodLife(){
  function friends(x,z){return children.filter(p=>Math.hypot(x-p.x,z-p.z)<1.75).map(p=>({id:p.id,x:p.x,z:p.z,label:'Arkadaşım '+p.name,icon:'👋',region:'Park Kafe · Çocuk parkı',d:Math.hypot(x-p.x,z-p.z),actions:[{id:p.id+'-hello',icon:'👋',name:'Selamlaş',special:'greet',friendId:p.id,message:p.name+': Merhaba! Birlikte oynamak çok güzel.',delta:[0,0,8,0]},{id:p.id+'-play',icon:'🤝',name:'Birlikte seksek oyna',special:'hopscotch',message:p.name+': Harika bir oyun!',delta:[-2,0,12,0]}]}))}
  return {render,friends,greet:(id,x,z)=>children.some(p=>p.id===id)?social.greet(id,seconds,x,z):null,isGreeting:id=>social.isGreeting(id),hint:(x,z)=>isCity(x,z)?crossingHint(seconds,x,z):null};
 }
+
 
