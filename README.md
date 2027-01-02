@@ -174,3 +174,7 @@ Blender'da üretilen beş özgün GLB (yatak, koltuk, park bankı, şemsiyeli ma
 ### v0.24.0-dev — Bölgesel GPU yükleme ve detay LOD (Faz 8)
 
 Babylon.js dünyasının tüm statik vertex'lerini başta GPU mesh'lerine çevirmek yerine yakın, görünür ve mesafe tamponuyla tutulan bölgeler kullanılır. Uzak mesh'ler paylaşılan materyalleri etkilemeden kaldırılır. Uzakta yalnız küçük, işaretli görsel ayrıntılar sadeleşir; bina kabuğu, yollar ve balkon ana geometrisi değişmez. Başlangıç kayıt konumu ve ayarlardaki GPU bölge sayacı desteklenir. [Bölgesel dünya motoru ve ölçüm](docs/WORLD_RESIDENCY_ENGINE.md).
+
+### v0.25.0-dev — Sokak ve park 3D varlık paketi (Faz 9)
+
+Üç özgün Blender GLB otomobil gövdesi (sedan, hatchback, crossover), altı gövde rengi, gerçek tekerlek/kaporta/kabin parçaları ve tasarruflu uzak trafik modeli. Kamusal parkın temsilî kaydırak-kule modeli yeni GLB ile değiştirildi. OSM güzergâhları, park yerleşimi, çarpışma ve günlük yaşam korunur. [Sokak varlık motoru](docs/STREET_ASSETS_ENGINE.md) · [Model ön izlemesi](docs/street-assets-preview.jpg) · [Oyunun CPU sokak çizimi](docs/street-traffic-preview.jpg).

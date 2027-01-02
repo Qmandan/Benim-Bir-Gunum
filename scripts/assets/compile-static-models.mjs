@@ -5,7 +5,7 @@ import {NodeIO} from '@gltf-transform/core';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {surfaceNames} from '../../dist/src/engine/materials/surfaces.js';
-const ids=['bed','sofa','bench','umbrella','pavilion'];
+const ids=['bed','sofa','bench','umbrella','pavilion','car-sedan','car-hatch','car-crossover','playground'];
 const io=new NodeIO(),dir=new URL('../../dist/src/world/assets/generated/',import.meta.url);
 await mkdir(dir,{recursive:true});
 for(const id of ids){
