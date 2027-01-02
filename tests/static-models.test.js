@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {NodeIO} from '@gltf-transform/core';
 import {models,drawStaticModel,decodeStaticModel} from '../dist/src/world/assets/static-models.js';
-import {mesh,V,solids,faces,triangleSurfaces} from '../dist/src/engine/geometry.js';
+import {mesh,V,solids,faces,triangleSurfaces,triangleDetails} from '../dist/src/engine/geometry.js';
 import {build as home} from '../dist/src/world/home.js';
 import {drawParkLayout} from '../dist/src/world/osm/models/public/park-cafe.js';
 import {parkLayout} from '../dist/src/world/osm/models/landmarks.js';
@@ -38,5 +38,5 @@ test('Home uses imported bed and sofa while maintaining original collision recta
   const hasAsset=(id,x,z)=>faces.some(f=>f.p.length===3&&Math.abs(f.p[0][0]-x-models[id].bounds[0])<.12&&Math.abs(f.p[0][2]-z)<2);
   assert.ok(hasAsset('bed',-10.3,-10.4));assert.ok(hasAsset('sofa',-10.45,1.5));
   const count=solids.length,m=mesh(()=>drawParkLayout(parkLayout()));assert.equal(solids.length,count);assert.ok(m.faces.length>models.pavilion.triangles+models.bench.triangles+models.umbrella.triangles);
- }finally{V.length=oldV;faces.length=oldF;triangleSurfaces.length=oldT;solids.length=oldS}
+ }finally{V.length=oldV;faces.length=oldF;triangleSurfaces.length=oldT;triangleDetails.length=oldT;solids.length=oldS}
 });

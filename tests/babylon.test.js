@@ -5,6 +5,7 @@ import {Vector3} from '@babylonjs/core/Maths/math.vector.js';
 import {createGameScene,convertVertexData,VERTICAL_FOV} from '../src/engine/babylon-adapter.js';
 import {buildWorld} from '../dist/src/world/world.js';
 import {V,triangleSurfaces} from '../dist/src/engine/geometry.js';
+import {cityById} from '../dist/src/world/osm/city-places.js';
 import {petMesh} from '../dist/src/world/animals.js';
 buildWorld();
 test('Babylon mesh adaptörü konum, renk, indeks ve normal üretir',()=>{
@@ -17,7 +18,7 @@ test('Babylon sahnesi, birinci şahıs kamera ve hareketli meshler NullEngine ü
  const engine=new NullEngine({renderWidth:800,renderHeight:600});
  const g=createGameScene(engine,V,triangleSurfaces);
  try{
-  assert.equal(g.scene.useRightHandedSystem,true);assert.ok(g.chunks.length>1);assert.ok(g.materials.has('asphalt'));assert.ok(g.materials.get('asphalt').bumpTexture);
+  assert.equal(g.scene.useRightHandedSystem,true);assert.ok(g.chunks.length>1);const home=cityById('home');g.update({eye:[home.x,1.32,home.z],forward:[0,0,-1],sky:[.6,.8,.9],light:1});assert.ok(g.materials.has('asphalt'));assert.ok(g.materials.get('asphalt').bumpTexture);
   assert.ok(g.chunks.every(m=>m.getTotalVertices()<=54000));
   const mesh=petMesh('dog');
   g.update({eye:[-8,1.32,-8.9],forward:[0,0,-1],sky:[.6,.8,.9],light:1,entities:[{mesh,x:2,z:3}]});

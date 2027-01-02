@@ -37,11 +37,11 @@ function preparePhysics(){
  import('./engine/physics/rapier-world.js').then(m=>m.createRapierWorld(solids.filter(r=>!isCity((r[0]+r[1])/2,(r[2]+r[3])/2)))).then(p=>{physics=p;physicsStatus='Rapier hazır (yerel alanlar)'}).catch(()=>{physicsStatus='uyumlu çarpışma'});
 }
 const bikeModel=bicycleMesh(),catModel=petMesh('cat'),dogModel=petMesh('dog'),football=ballMesh();
-const renderer=await createRenderer(canvas,{preferSoftware:preferences.graphicsEngine==='cpu'});
-canvas=renderer.canvas;
-document.documentElement.dataset.renderer=renderer.mode;
 let state=loadGame(),{x,z,yaw,pitch}=state.position;setHomeArea(state.homeArea);
 if(!free(x,z)){({x,z,yaw,pitch}=fresh().position)}
+const renderer=await createRenderer(canvas,{preferSoftware:preferences.graphicsEngine==='cpu',initialFrame:{eye:[x,1.32,z],forward:[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)]}});
+canvas=renderer.canvas;
+document.documentElement.dataset.renderer=renderer.mode;
 renderer.setQuality?.(preferences.quality);
 let paused=true,voice=preferences.voice,auto=[],destination=null,riding=false,animation=null,last=performance.now(),saveTimer=0,tick=0,petPos=null,petRoute=[],petRouteTimer=0;
 const speak=t=>say(t,voice);
@@ -118,8 +118,9 @@ function showDayPlan(){
 }
 function settings(){
  const p=open('⚙️','Oyun ayarları','Telefonuna ve oynama biçimine uygun ayarları seç.');
- note(p,'v0.23.0-dev · '+(renderer.software?'Uyumlu çizici (CPU)':'Babylon.js (GPU)')+' · Fotoğrafik dokular: '+(renderer.photoTextures?'hazır':'yüklenemedi'));
+ note(p,'v0.24.0-dev · '+(renderer.software?'Uyumlu çizici (CPU)':'Babylon.js (GPU)')+' · Fotoğrafik dokular: '+(renderer.photoTextures?'hazır':'yüklenemedi'));
  note(p,'Fizik: '+physicsStatus);
+ const streaming=renderer.getStreamingStats?.();if(streaming)note(p,'GPU bölgeleri: '+streaming.residentChunks+' / '+streaming.totalChunks+' · Geometri: %'+Math.round(100*streaming.residentVertices/Math.max(1,streaming.totalVertices)));
  button(p,preferences.effects?'✓ Ses efektleri':'Ses efektleri kapalı',()=>{preferences.effects=!preferences.effects;effects.enable(preferences.effects);if(preferences.effects)effects.play('click');writePreferences(preferences);settings()});
  note(p,'Grafik çizicisi');for(const [k,label] of [['auto','Otomatik (GPU)'],['cpu','Uyumlu (CPU)']])button(p,(preferences.graphicsEngine===k?'✓ ':'')+label,()=>{if(preferences.graphicsEngine!==k){preferences.graphicsEngine=k;writePreferences(preferences);save();window.location.reload()}});
  note(p,'Görsel kalite');for(const [k,label] of [['auto','Otomatik'],['low','Akıcı'],['high','Yüksek']])button(p,(preferences.quality===k?'✓ ':'')+label,()=>{preferences.quality=k;renderer.setQuality?.(k);writePreferences(preferences);settings()});

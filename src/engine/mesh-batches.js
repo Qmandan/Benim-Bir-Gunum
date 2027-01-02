@@ -1,9 +1,9 @@
-export function spatialBatches(raw,kinds,cell=80){
+export function spatialBatches(raw,kinds,cell=80,details=[]){
  const groups=new Map();
  for(let i=0;i<raw.length;i+=18){
   const x=(raw[i]+raw[i+6]+raw[i+12])/3,z=(raw[i+2]+raw[i+8]+raw[i+14])/3;
-  const name=kinds[i/18]||'plain',tile=Math.floor(x/cell)+','+Math.floor(z/cell),key=name+'|'+tile;
-  let g=groups.get(key);if(!g){g={name,tile,raw:[]};groups.set(key,g)}
+  const name=kinds[i/18]||'plain',detail=!!details[i/18],size=detail?24:cell,tile=Math.floor(x/size)+','+Math.floor(z/size),key=name+'|'+tile+'|'+Number(detail);
+  let g=groups.get(key);if(!g){g={name,tile,detail,raw:[]};groups.set(key,g)}
   for(let j=i;j<i+18;j++)g.raw.push(raw[j]);
  }return [...groups.values()];
 }

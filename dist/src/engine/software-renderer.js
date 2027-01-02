@@ -1,3 +1,4 @@
+import {detailVisible} from './detail-policy.js';
 import {faceBounds,inView} from './frustum.js';
 import {makeGroundShadowMask} from './ground-shadows.js';
 import {data,isCity} from '../world/osm/city-network.js';
@@ -40,6 +41,7 @@ export function softwareRenderer(canvas){
   const useInterior=inside&&quality!=='low';if(useInterior)interiorMask=makeInteriorShadowMask(solids,eye,interiorMask);
   const useShadows=!inside&&frame.minutes>=360&&frame.minutes<1110&&isCity(eye[0],eye[2])&&quality!=='low';if(useShadows)groundMask=makeGroundShadowMask(data.buildings,data.scale,eye,sunDirection,frame.minutes,groundMask);
   function paint(face){
+   if(face.detail&&face.bound){face.detailActive=detailVisible(Math.max(0,Math.hypot(face.bound.c[0]-eye[0],face.bound.c[2]-eye[2])-face.bound.r),quality,face.detailActive);if(!face.detailActive)return;}
    if(face.bound&&!inView(face.bound,eye,right,up,forward,w/(2*f),h/(2*f)))return;
    const poly0=face.p,normal=face.normal||faceNormal(poly0),floor=face.ground??(face.surface!=='water'&&poly0.every(p=>p[1]<.065&&p[1]>-.1));
    const shadow=useInterior&&poly0.every(p=>p[1]<.086&&p[1]>-.1)&&face.surface!=='water'?interiorMask:useShadows&&floor?groundMask:null;
@@ -63,3 +65,4 @@ export function softwareRenderer(canvas){
  }
  return {software:true,mode:'depth-canvas',resize(){},draw,setQuality(value){quality=value;adaptive=640}};
 }
+
