@@ -98,7 +98,7 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
   const stride=54000*6;
   function buildMesh(name,raw,from=0,to=raw.length,surface='plain',smooth=false){let mesh=new Mesh(name,scene);convertVertexData(raw,from,to,surface,smooth).applyToMesh(mesh);mesh.material=materialFor(surface);mesh.isPickable=false;mesh.useVertexColors=true;mesh.receiveShadows=!!shadows;return mesh}
   for(const group of spatialBatches(vertices,surfaceKinds))for(let i=0;i<group.raw.length;i+=stride){let mesh=buildMesh('neighborhood-'+group.name+'-'+group.tile+'-'+i,group.raw,i,Math.min(i+stride,group.raw.length),group.name);mesh.freezeWorldMatrix();chunks.push(mesh)}
-  const pool=new Map();
+  const pool=new Map();let poolSerial=0;const MAX_DYNAMIC_KEYS=96;
   function update(frame){
     const {eye,forward,sky,light,sunDirection,sunColor,entities=[],inside=false,minutes=720}=frame;
     camera.position.copyFrom(cameraVector(eye));camera.setTarget(camera.position.add(cameraVector(forward)));camera.upVector.set(0,1,0);
@@ -118,9 +118,9 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
     const active=[];let counters=new Map();for(let list of pool.values())for(let obj of list)obj.root.setEnabled(false);
     for(let entry of entities){
       let i=counters.get(entry.mesh)||0;counters.set(entry.mesh,i+1);
-      let list=pool.get(entry.mesh);if(!list){list=[];pool.set(entry.mesh,list)}
+      let list=pool.get(entry.mesh);if(!list){list=[];list.id=++poolSerial}else pool.delete(entry.mesh);pool.set(entry.mesh,list)
       let obj=list[i];if(!obj){
-        const name='moving-object-'+pool.size+'-'+i,groups=splitSurfaces(entry.mesh.vertices,entry.mesh.surfaceKinds);
+        const name='moving-object-'+list.id+'-'+i,groups=splitSurfaces(entry.mesh.vertices,entry.mesh.surfaceKinds);
         if(groups.length===1){const g=groups[0],root=buildMesh(name,g.raw,0,g.raw.length,g.name,entry.mesh.smooth);obj={root,parts:[root]}}
         else {const root=new Mesh(name,scene);root.isPickable=false;
           const parts=groups.map((g,j)=>{const part=buildMesh(name+'-part-'+j,g.raw,0,g.raw.length,g.name,entry.mesh.smooth);part.parent=root;return part});obj={root,parts}}
@@ -130,6 +130,9 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
       obj.root.rotation.y=entry.yaw||0;obj.root.setEnabled(true);
       for(const part of obj.parts){part.receiveShadows=!!shadows;active.push(part)}
     }
+    // The animation adapter may retire cached poses. Release inactive geometry
+    // without disposing shared materials or any active render/shadow objects.
+    for(const [key,list] of pool){if(pool.size<=MAX_DYNAMIC_KEYS)break;if(counters.has(key))continue;for(const obj of list)obj.root.dispose(false,false);pool.delete(key)}
     if(shadows){
       const radius=inside?14:27;
       sun.shadowFrustumSize=inside?20:42;sun.shadowMinZ=.5;sun.shadowMaxZ=inside?28:90;
@@ -138,7 +141,7 @@ export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=
       if(map)map.renderList=[...chunks.filter(m=>{const b=m.getBoundingInfo().boundingSphere;return Vector3.Distance(b.centerWorld,camera.position)<b.radiusWorld+radius}),...active];
     }
   }
-  return {scene,camera,chunks,materials,update,setQuality};
+  return {scene,camera,chunks,materials,update,setQuality,get dynamicPoolSize(){return pool.size}};
 }
 export function createBabylonRenderer(canvas,vertices,surfaceKinds=[],textureProvider=surfacePixels){
   if(!Engine.isSupported())return null;
@@ -155,3 +158,4 @@ export function createBabylonRenderer(canvas,vertices,surfaceKinds=[],texturePro
     };
   }catch(error){engine?.dispose();throw error}
 }
+

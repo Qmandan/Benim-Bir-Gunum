@@ -150,3 +150,7 @@ Ajian Motion 6.5 ile uyumlu 51 eklemli hareket okuyucusu, zaman örnekleme, iler
 ### v0.18.0-dev — Fizik ve ses motoru (geliştirme dalı)
 
 20 depo değerlendirmesi ve kararlar: [ENGINE_TOOL_SELECTION.md](docs/ENGINE_TOOL_SELECTION.md). Rapier 0.21.0 yerel alanlarda kapsül çarpışma ve alt adımlı hareket, ZzFX bağımsız opt-in ses efektleri. Babylon.js ve Ajian Motion korunur. Gerçek sokak ağı, kayıt ve canlı v0.17.0 değişmez; yeni fizik motoru desteklenmezse eski hareket kontrolleri çalışır.
+
+### v0.19.0-dev — Etkileşim motoru (geliştirme dalı)
+
+Parkta selamlaşma gerçek Ajian klibiyle yürüyüşten geçiş yapar. Top oyunu Rapier dinamik küre, yer çekimi, sürtünme ve sekme kullanır; uyumlu yedek mevcuttur. Ayrıntılar: [INTERACTION_ENGINE.md](docs/INTERACTION_ENGINE.md).

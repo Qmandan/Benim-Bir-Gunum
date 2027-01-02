@@ -32,9 +32,11 @@ case 'pantry':{let p=open('Evdeki alışveriş torban');let items=products.filte
 case 'adopt':{let p=open(s.pet?'Artık bir hayvan dostun var!':'Bir hayvanın yiyecek, su, oyun ve dinlenme ihtiyacı vardır. Bakımına ailenle birlikte yardımcı ol.');if(s.pet){note(p,s.pet.name+' seninle!');return}for(let [kind,label] of [['dog','🐶 Boncuk — köpek'],['cat','🐱 Pamuk — kedi']])button(p,label,()=>{if(adopt(s,kind)){api.spawnPet();complete(s.pet.name+' artık senin dostun!',[0,0,17,0])}});return}
 case 'petinfo':{let p=open('Hayvanlar sevgiye ve düzenli bakıma ihtiyaç duyar.');note(p,'🍲 Mama · 💧 Temiz su · 🎾 Oyun · 🛏️ Dinlenme');button(p,'Anladım',()=>complete('Hayvan dostlarına iyi bakacağız!'));return}
 case 'pet':{let p=open(s.pet?s.pet.name+' ile ilgilen':'Önce hayvan dostları merkezinden bir hayvan sahiplenebilirsin.');if(!s.pet)return;note(p,'🍲 '+Math.round(s.pet.food)+' · 💧 '+Math.round(s.pet.water)+' · 💗 '+Math.round(s.pet.happy));button(p,a.icon+' '+a.name,()=>{if(care(s,a.care))complete(s.pet.name+' çok mutlu!',[0,0,8,0],5)});return}
-case 'ball':{let p=open('Deniz topu sana doğru yuvarlıyor. Sen de geri gönder!');button(p,'⚽ Topa vur',()=>{api.close();animate('ball',()=>complete('Deniz: Çok güzel pas!',[0,0,15,0],8))});return}
+case 'greet':{const p=open('Arkadaşına dön ve merhaba de.');button(p,'👋 Merhaba!',()=>{if(!api.greet?.(a.friendId,()=>complete())){$('choiceprompt').textContent='Biraz daha yaklaş ve tekrar dene.'}});return}
+case 'ball':{let p=open('Topu Deniz’e doğru yuvarla. Yakınına giderse sana geri pas verecek.');button(p,'⚽ Topa vur',()=>{api.close();animate('ball',returned=>complete(returned?'Deniz: Çok güzel pas!':'Deniz: Birlikte top oynamak çok eğlenceli!',[0,0,15,0],8))});return}
 case 'swing':case 'slide':{let p=open(a.special==='swing'?'Hazırsan salıncağa otur.':'Hazırsan kaydıraktan kay.');button(p,'Başla',()=>{api.close();animate(a.special,()=>complete('Çok eğlenceli!'))});return}
 default:if(a.steps){sequence(a.steps);return}if(a.choices){let p=open('Hangisini yapmak istersin?');for(let c of a.choices)button(p,c,()=>complete());return}
 let p=open('Hazır mısın?');button(p,a.icon+' '+a.name,()=>complete());return;
 }
 }
+

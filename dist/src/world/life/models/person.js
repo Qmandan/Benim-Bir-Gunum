@@ -68,4 +68,5 @@ export function drawPerson(variant=0,frame=0,child=false,opts={}){
 export function humanMesh(variant,frame,child=false){const m=mesh(()=>drawPerson(variant,frame,child));m.smooth=true;return m}
 
 
-export function animatedHumanMesh(variant,name,time,child=false){const pose=characterPose(name,time),m=mesh(()=>withOffset(0,pose.lift*(child?.73:1),0,()=>drawPerson(variant,0,child,{motionPose:pose})));m.smooth=true;return m}
+export function posedHumanMesh(variant,pose,child=false){const m=mesh(()=>withOffset(0,pose.lift*(child?.73:1),0,()=>drawPerson(variant,0,child,{motionPose:pose})));m.smooth=true;return m}
+export function animatedHumanMesh(variant,name,time,child=false){return posedHumanMesh(variant,characterPose(name,time),child)}
