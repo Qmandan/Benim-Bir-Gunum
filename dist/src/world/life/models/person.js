@@ -1,6 +1,7 @@
 // Original articulated character geometry. All joints stay connected in every
 // animation frame; clothes and skin are distinct material groups in both renderers.
-import {ball,box,mesh,surfaceQuad,withSurface} from '../../../engine/geometry.js';
+import {ball,box,mesh,surfaceQuad,withSurface,withOffset} from '../../../engine/geometry.js';
+import {characterPose} from '../../../engine/animation/ajian-motion.js';
 const skin=['#e1af89','#bd825c','#926044','#efc3a4','#d49c76','#f1c6a0'];
 const hairs=['#4c3429','#302726','#77503b','#94724c','#45362c','#855839'];
 const outfits=[
@@ -26,21 +27,24 @@ function torso(rings,color,mat,front){
 }
 export function drawPerson(variant=0,frame=0,child=false,opts={}){
  const i=((variant%6)+6)%6,o=outfits[i],top=opts.shirt||o.top,hair=opts.hair||hairs[i],sk=skin[i],s=(child?.73:1)*(opts.scale||1),front=opts.front||-1;
- const stride=Math.sin(frame*Math.PI/2)*.15*s;
+ const stride=Math.sin(frame*Math.PI/2)*.15*s,pose=opts.motionPose;
  const P=(x,y,z)=>[x*s,y*s,z*s*front];
  const E=(x,y,z,rx,ry,rz,c,mat='plain',n=10,m=6)=>withSurface(mat,()=>ball(x*s,y*s,z*s*front,rx*s,ry*s,rz*s,c,n,m));
  const B=(x,y,z,w,h,d,c,mat='plain')=>withSurface(mat,()=>box(x*s,y*s,z*s*front,w*s,h*s,d*s,c));
  const T=(rings,c,mat)=>torso(rings.map(r=>r.map(v=>v*s)),c,mat,front);
  for(const side of [-1,1]){
-  const phase=side*stride/s,hip=P(side*.084,.72,0),knee=P(side*.09,.40,phase*.48),ankle=P(side*.092,.105,phase);
+  const phase=side*stride/s,index=side===-1?0:1,l=pose?.legs[index],a=pose?.arms[index];
+  const h=l?.hip||[side*.084,.72,0],k=l?.knee||[side*.09,.40,phase*.48],n=l?.ankle||[side*.092,.105,phase];
+  const hip=P(...h),knee=P(...k),ankle=P(...n);
   limb(hip,knee,.084*s,.060*s,o.pants,'denim');limb(knee,ankle,.063*s,.043*s,o.pants,'denim');
-  E(side*.09,.40,phase*.48,.064,.066,.062,o.pants,'denim',8,4);
-  E(side*.092,.063,phase+.042,.064,.052,.124,o.shoe,'rubber',10,5);
-  B(side*.092,.025,phase+.04,.12,.028,.20,'#d3cec5','rubber');
-  const shoulder=P(side*.178,1.11,0),elbow=P(side*.218,.91,-phase*.36),wrist=P(side*.23,.75,-phase*.70);
-  limb(shoulder,elbow,.068*s,.050*s,top,'textile');E(side*.178,1.11,0,.069,.071,.070,top,'textile',8,4);
-  const sleeveEnd=P(side*.227,.84,-phase*.5);limb(elbow,sleeveEnd,.051*s,.043*s,o.style==='shirt'?sk:top,o.style==='shirt'?'skin':'textile');
-  limb(sleeveEnd,wrist,.043*s,.030*s,sk,'skin');E(side*.23,.714,-phase*.72,.041,.060,.036,sk,'skin',8,4);
+  E(...k,.064,.066,.062,o.pants,'denim',8,4);
+  E(n[0],n[1]-.042,n[2]+.042,.064,.052,.124,o.shoe,'rubber',10,5);
+  B(n[0],n[1]-.080,n[2]+.04,.12,.028,.20,'#d3cec5','rubber');
+  const sh=a?.shoulder||[side*.178,1.11,0],el=a?.elbow||[side*.218,.91,-phase*.36],wr=a?.wrist||[side*.23,.75,-phase*.70],hand=a?.hand||[side*.23,.714,-phase*.72];
+  const shoulder=P(...sh),elbow=P(...el),wrist=P(...wr);
+  limb(shoulder,elbow,.068*s,.050*s,top,'textile');E(...sh,.069,.071,.070,top,'textile',8,4);
+  const sleeveEnd=a?P(...el.map((v,i)=>v+(wr[i]-v)*.42)):P(side*.227,.84,-phase*.5);limb(elbow,sleeveEnd,.051*s,.043*s,o.style==='shirt'?sk:top,o.style==='shirt'?'skin':'textile');
+  limb(sleeveEnd,wrist,.043*s,.030*s,sk,'skin');E(...hand,.041,.060,.036,sk,'skin',8,4);
  }
  T([[.65,.15,.095,0],[.73,.171,.108,0],[.82,.16,.103,0]],o.pants,'denim');
  T([[.77,.157,.101,0],[.85,.163,.114,0],[1.00,.178,.12,0],[1.115,.184,.102,0],[1.178,.082,.064,0]],top,'textile');
@@ -62,3 +66,6 @@ export function drawPerson(variant=0,frame=0,child=false,opts={}){
  if(i%3===2){B(0,.85,-.135,.24,.29,.10,'#9b865e','textile');for(const side of [-1,1])B(side*.10,.88,.11,.034,.24,.018,'#9b865e','textile')}
 }
 export function humanMesh(variant,frame,child=false){const m=mesh(()=>drawPerson(variant,frame,child));m.smooth=true;return m}
+
+
+export function animatedHumanMesh(variant,name,time,child=false){const pose=characterPose(name,time),m=mesh(()=>withOffset(0,pose.lift*(child?.73:1),0,()=>drawPerson(variant,0,child,{motionPose:pose})));m.smooth=true;return m}
