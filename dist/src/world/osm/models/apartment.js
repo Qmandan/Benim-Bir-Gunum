@@ -12,16 +12,16 @@ export function apartment(f,points,height){
  const sides=rankFrontages(walls(p)),front=sides[0],style=id%4,rich=detailedApartment(f,p);
  for(const w of sides){
   if(w.len<1.65)continue;
-  const main=w===front,detail=rich&&main&&w.len>2.7,bays=Math.min(main?(rich?4:3):(rich?2:1),Math.max(1,Math.floor(w.len/(main?2.05:2.6)))),floors=Math.max(1,Math.round(h/1.65)),step=h/floors;
+  const main=w===front,detail=rich&&main&&w.len>2.7,bays=Math.min(main?(rich?4:3):(rich?3:2),Math.max(1,Math.floor(w.len/(main?2.05:2.6)))),floors=Math.max(1,Math.round(h/1.65)),step=h/floors;
   if(main){
    exteriorTrim(w,h,design,id,rich);
   }
   for(let floor=0;floor<floors;floor++){
    const y=floor*step,wh=Math.min(.89,step*.56),wy=y+step*.28;
-   if(main&&floor>0&&(rich||floor%2===0))panel(w,.5,w.len-.07,y-.045,.075,'#e6e0d3',.024);
+   if(floor>0&&(main&&(rich||floor%2===0)||!main&&rich&&w.len>4&&floor%2===0))panel(w,.5,w.len-.07,y-.045,.075,'#e6e0d3',.024);
    for(let j=0;j<bays;j++){
     const u=(j+.5)/bays,ww=Math.min(main?1.14:.98,w.len/bays*.67),glass=glazing[(id+j+floor)%glazing.length];
-    if(floor===0&&main&&j===0){if(rich)entrance(w,u,Math.min(1.12,w.len/bays*.8),0,Math.min(1.35,step*.88));else panel(w,u,Math.min(1,w.len/bays*.7),.04,Math.min(1.25,step*.88),'#46565b',.025,'glass');continue}
+    if(floor===0&&main&&j===0){if(rich)entrance(w,u,Math.min(1.12,w.len/bays*.8),0,Math.min(1.35,step*.88));else panel(w,u,w.len/bays*.88,.06,step-.12,'#eee9dc',.025,id%4===0?'facade-shop':'facade-window');continue}
     if(detail){
      if(floor===0&&j>0&&id%4===0&&w.len>4.5){storefront(w,u,Math.min(w.len/bays*.88,1.60),step,id+j);continue}
      // Distinct apartment archetypes: paired windows, shutters, door + balcony.
@@ -34,7 +34,11 @@ export function apartment(f,points,height){
       frameWindow(w,u,ww,wy,wh,{frame:'#eae6db',glass,divider:true,shutter:style===3&&floor%2===0});windowDetails(w,u,ww,wy,wh,id+j+floor);if(floor>0)facadeAccessories(w,u,ww,y,step,id+j+floor);
      }
     }else{
-     if(main){panel(w,u,ww,wy,wh,'#dcd8ce');panel(w,u,ww*.84,wy+.046,wh*.86,glass,.045,'glass');if(floor>0&&rich&&(id+j)%4===0){panel(w,u,ww*1.18,y+step*.23,.31,'#9baba9',.26,'glass');panel(w,u,ww*1.2,y+step*.54,.045,'#d4cbbb',.27)}}else panel(w,u,ww,wy,wh,glass,.025,'glass');
+     // Photo-derived architectural bays replace bare painted wall/window rectangles.
+     // Maintain the exact source footprint; nearby detailed frontages still use true 3D balconies.
+     const kind=floor===0&&main&&id%5===0?'facade-shop':floor===0?'facade-window':['facade-window','facade-balcony','facade-iron'][(style+j+Math.floor(floor/2))%3];
+     if(w.len/bays>1.25)panel(w,u,w.len/bays*.93,y+.06,step-.12,'#f8f5ee',.026,kind);
+     else panel(w,u,ww,wy,wh,'#ece9e1',.025,['window-clear','window-curtain','window-shutter'][(id+j+floor)%3]);
     }
    }
   }

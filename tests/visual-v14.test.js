@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {windowPixel} from '../dist/src/engine/materials/window-surfaces.js';
+import {surfacePixels,surfaceUV} from '../dist/src/engine/materials/surfaces.js';
+import {photoSample,setPhotoSurface} from '../dist/src/engine/materials/photo-surfaces.js';
+import {vehicleRoutes} from '../dist/src/world/life/routes.js';
+import {carYaw,makeCar} from '../dist/src/world/life/motion.js';
+test('Pencere dokusu çerçeve, cam, perde ve panjur detaylarını ayırıyor',()=>{assert.notDeepEqual(windowPixel('window-clear',.02,.5),windowPixel('window-clear',.3,.4));assert.notDeepEqual(windowPixel('window-curtain',.17,.4),windowPixel('window-clear',.17,.4));assert.notDeepEqual(surfacePixels('window-clear',32).rgba,surfacePixels('window-shutter',32).rgba);const uv=surfaceUV([[1,1,0],[2,1,0],[2,2,0],[1,2,0]],'window-clear');assert.deepEqual(uv,[[0,0],[1,0],[1,1],[0,1]])});
+test('Fotoğrafik materyal örnekleri güvenli ve dokuyu etkiliyor',()=>{const before=surfacePixels('plaster',8).rgba;setPhotoSurface('plaster',1,new Uint8Array([100,120,140,255]));assert.deepEqual(photoSample('plaster',.9,.1),[100,120,140]);assert.notDeepEqual(surfacePixels('plaster',8).rgba,before)});
+test('Araç modelinin önü yol hareketiyle aynı yöne bakıyor',()=>{for(const r of vehicleRoutes){const c=makeCar(r),s=r.segment,a=carYaw(c);assert.ok(Math.abs(-Math.sin(a)-(s.pb[0]-s.pa[0])/s.cost)<1e-6);assert.ok(Math.abs(-Math.cos(a)-(s.pb[1]-s.pa[1])/s.cost)<1e-6)}});
+import {mesh} from '../dist/src/engine/geometry.js';
+import {softBox} from '../dist/src/world/interiors/soft-furniture.js';
+test('Yuvarlak döşeme modeli sonlu ve kaplama bilgisine sahip',()=>{const m=mesh(()=>softBox(0,0,0,1,.3,2,'#bbbbaa','quilt'));assert.ok(m.vertices.every(Number.isFinite));assert.ok(m.faces.every(f=>f.surface==='quilt'));assert.ok(m.faces.length>50)});
+test('Bina cephe atlası fotoğraf eksikken de güvenli bir pencere malzemesi üretir',()=>{const r=surfacePixels('facade-window',32);assert.equal(r.rgba.length,4096);assert.ok(new Set(r.rgba).size>8);assert.deepEqual(surfaceUV([[0,0,2],[2,0,2],[2,2,2]],'facade-window'),[[0,0],[1,0],[1,1]])});

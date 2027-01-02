@@ -1,10 +1,12 @@
+import {photoSample} from './photo-surfaces.js';
+import {windowPixel} from './window-surfaces.js';
 // Original, repeatable procedural surface maps. No network or third-party images.
 export const surfaces=Object.freeze({
- plain:{tile:1,roughness:.9}, ashlar:{tile:1.55,roughness:.88}, concrete:{tile:2.3,roughness:.87}, canopy:{tile:1.4,roughness:.36}, plaster:{tile:1.4,roughness:.91}, asphalt:{tile:1.0,roughness:.94},
+ plain:{tile:1,roughness:.9}, 'facade-window':{tile:1,roughness:.84}, 'facade-balcony':{tile:1,roughness:.84}, 'facade-iron':{tile:1,roughness:.84}, 'facade-shop':{tile:1,roughness:.72}, 'window-clear':{tile:1,roughness:.25}, 'window-curtain':{tile:1,roughness:.29}, 'window-shutter':{tile:1,roughness:.35}, ashlar:{tile:1.55,roughness:.88}, concrete:{tile:2.3,roughness:.87}, canopy:{tile:1.4,roughness:.36}, plaster:{tile:1.4,roughness:.91}, asphalt:{tile:1.0,roughness:.94},
  paving:{tile:1.2,roughness:.85}, stone:{tile:1.0,roughness:.82}, glass:{tile:1,roughness:.16},
  roof:{tile:1.4,roughness:.87}, grass:{tile:1.2,roughness:.97}, foliage:{tile:.7,roughness:.96},
  water:{tile:2,roughness:.26}, earth:{tile:1.6,roughness:.98},
- wood:{tile:1.15,roughness:.68}, ceramic:{tile:1.2,roughness:.32}, textile:{tile:.45,roughness:.97},
+ wood:{tile:1.15,roughness:.68}, ceramic:{tile:1.2,roughness:.32}, textile:{tile:.45,roughness:.97}, quilt:{tile:.65,roughness:.98},
  brick:{tile:.85,roughness:.89}, tile:{tile:.90,roughness:.76}, shutter:{tile:.55,roughness:.73}, awning:{tile:.66,roughness:.94}, paint:{tile:1.4,roughness:.86}, steel:{tile:.7,roughness:.26}, laminate:{tile:.65,roughness:.48}
 });
 export const surfaceNames=Object.keys(surfaces);
@@ -44,6 +46,7 @@ export function surfacePixels(name,size=128){
    k=edge<.025?164:235+cloud*12+(detail-.5)*5;h=edge<.025?.28:.68;
   }
   if(name==='textile'){const weave=(Math.sin(u*42*Math.PI*2)*Math.sin(v*42*Math.PI*2));k=216+weave*14+detail*15;h=.5+weave*.15;}
+  if(name==='quilt'){const a=Math.abs(Math.sin((u+v)*Math.PI*4)),b=Math.abs(Math.sin((u-v)*Math.PI*4));const seam=Math.min(a,b);k=218+Math.min(1,seam*7)*24+(detail-.5)*12-28*Math.exp(-seam*30);h=.48+.15*Math.min(1,seam*6)}
   if(name==='paint'){k=237+cloud*8+(detail-.5)*11;h=.5+detail*.07}
   if(name==='steel'){k=191+40*Math.sin(v*Math.PI)+detail*12;h=.5+(detail-.5)*.045;r=.98;g=1;b=1.04;}
   if(name==='laminate'){k=230+cloud*12+(detail-.5)*8;h=.5+cloud*.04}
@@ -52,7 +55,16 @@ export function surfacePixels(name,size=128){
   if(name==='earth'){k=197+cloud*24+detail*25;h=.25+detail*.25+cloud*.2}
   if(name==='glass'){const horizon=.34+.10*Math.sin(u*Math.PI*2),reflection=smooth(u*5,v*5,5,62),skyline=Math.floor(u*7)%3*.035;const top=v>horizon+skyline;k=top?181+v*49+reflection*18:112+v*46+cloud*15;const glint=Math.exp(-Math.abs(v-(.73-u*.22))*25);k+=glint*25;h=.5;r=.92;g=1.035;b=1.13;}
   if(name==='water'){k=213+17*Math.sin((v*4+cloud*.5)*Math.PI*2)+detail*12;h=.5+Math.sin((v*4+cloud*.5)*Math.PI*2)*.15;r=.9;g=1.02;b=1.05}
-  let i=(y*size+x)*4;rgba[i]=clamp(k*r);rgba[i+1]=clamp(k*g);rgba[i+2]=clamp(k*b);rgba[i+3]=255;height[y*size+x]=h;
+  let rgb=[k*r,k*g,k*b],photo=photoSample(name,u,1-v);
+  if(photo){const l=photo[0]*.24+photo[1]*.62+photo[2]*.14;
+   if(name.startsWith('facade-'))rgb=photo;
+   else if(name==='paving'){rgb=photo.map(c=>Math.min(255,c*1.15+12));h=.33+l/510}
+   else if(name==='glass')rgb=photo.map((v,i)=>Math.min(255,v*.73+rgb[i]*.27));
+   else{const baseline=name==='asphalt'?132:name==='plaster'?195:175;const m=Math.max(.45,Math.min(1.25,(l-baseline)*.004+1));rgb=rgb.map(v=>v*m);h=Math.max(.1,Math.min(.9,h+(l-baseline)*.002))}
+  }
+  if(name.startsWith('facade-')&&!photo){rgb=(u>.22&&u<.78&&v>.18&&v<.84)?windowPixel(name==='facade-window'?'window-shutter':'window-clear',(u-.22)/.56,(v-.18)/.66):[224,219,209];h=.5}
+  if(name.startsWith('window-')){rgb=windowPixel(name,u,v,photoSample('glass',u,1-v)||[117,159,183]);h=.5}
+  let i=(y*size+x)*4;rgba[i]=clamp(rgb[0]);rgba[i+1]=clamp(rgb[1]);rgba[i+2]=clamp(rgb[2]);rgba[i+3]=255;height[y*size+x]=h;
  }
  const normal=new Uint8Array(rgba.length);
  const get=(x,y)=>height[((y+size)%size)*size+(x+size)%size];
@@ -63,7 +75,7 @@ export function surfacePixels(name,size=128){
 export function surfaceUV(points,name){
  const [a,b,c]=points,e=b.map((n,i)=>n-a[i]),f=c.map((n,i)=>n-a[i]),n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]].map(Math.abs),tile=surfaces[name]?.tile||1;
  let uv=points.map(p=>n[1]>=n[0]&&n[1]>=n[2]?[p[0]/tile,p[2]/tile]:n[0]>n[2]?[p[2]/tile,p[1]/tile]:[p[0]/tile,p[1]/tile]);
- if(name==='glass'){
+ if(name==='glass'||name.startsWith('window-')||name.startsWith('facade-')){
   const xs=uv.map(p=>p[0]),ys=uv.map(p=>p[1]),minX=Math.min(...xs),minY=Math.min(...ys),w=Math.max(...xs)-minX||1,h=Math.max(...ys)-minY||1;
   uv=uv.map(([x,y])=>[(x-minX)/w,(y-minY)/h]);
  }

@@ -19,12 +19,17 @@ export function softwareRenderer(canvas){
  }
  let visibleKey='',visibleSet=null;
  function visible(eye){const key=[Math.floor((eye[0]-65)/cell),Math.floor((eye[0]+65)/cell),Math.floor((eye[2]-65)/cell),Math.floor((eye[2]+65)/cell)].join(':');if(key===visibleKey&&visibleSet)return visibleSet;let set=new Set();for(let i=Math.floor((eye[0]-65)/cell);i<=Math.floor((eye[0]+65)/cell);i++)for(let j=Math.floor((eye[2]-65)/cell);j<=Math.floor((eye[2]+65)/cell);j++)for(const f of tiles.get(i+','+j)||[])set.add(f);visibleKey=key;visibleSet=set;return set}
- let raster=null,image=null,last=0,adaptive=520,quality='auto',lastKey='',unchanged=0,atmosphere=null,groundMask=null;
- function texture(name){const size=quality==='low'?64:128,key=name+':'+size;if(!tex.has(key))tex.set(key,surfacePixels(name,size));return tex.get(key)}
+ let previousEye=null,previousForward=null,stillSince=0;
+ let raster=null,image=null,last=0,adaptive=640,quality='auto',lastKey='',unchanged=0,atmosphere=null,groundMask=null;
+ function texture(name){const size=quality==='low'?64:256,key=name+':'+size;if(!tex.has(key))tex.set(key,surfacePixels(name,size));return tex.get(key)}
  function draw(frame){
   const {eye,right,forward,up,sky,light,entities=[],sunDirection,inside}=frame;
-  const now=performance.now();if(now-last<42)return;last=now;
-  const limit=quality==='low'?360:quality==='high'?920:adaptive;
+  const now=performance.now();
+  const moving=!previousEye||Math.hypot(...eye.map((x,i)=>x-previousEye[i]))>.018||Math.hypot(...forward.map((x,i)=>x-previousForward[i]))>.009;
+  if(moving)stillSince=now;
+  const still=now-stillSince>260;
+  if(now-last<(still?90:42))return;last=now;previousEye=[...eye];previousForward=[...forward];
+  const limit=quality==='low'?360:quality==='high'?(still?1180:900):still?Math.max(800,adaptive):adaptive;
   const ratio=canvas.height/Math.max(1,canvas.width),w=Math.max(160,Math.min(canvas.width,limit,Math.round(Math.sqrt(limit*limit*.8/ratio)))),h=Math.max(100,Math.round(w*ratio));
   if(!raster||raster.width!==w||raster.height!==h){off.width=w;off.height=h;raster=makeRaster(w,h);image=out.createImageData(w,h)}
   const f=h*.64,near=.08; raster.clear(sky);
@@ -41,14 +46,14 @@ export function softwareRenderer(canvas){
    depth/=poly0.length;
    const fog=Math.max(0,Math.min(.86,(depth-21)/53));
    const shade=surfaceLight(face.normal||faceNormal(face.p),sunDirection,inside);
-   const color=face.k.map((v,i)=>(v*light*shade*(1-fog)+sky[i]*fog)*255),map=face.uv&&depth<38?texture(face.surface):null;
+   const color=face.k.map((v,i)=>(v*light*shade*(1-fog)+sky[i]*fog)*255),map=face.uv&&depth<55?texture(face.surface):null;
    for(let j=1;j<projected.length-1;j++)raster.triangle(projected[0],projected[j],projected[j+1],color,map,shadow);
   }
   for(const face of visible(eye))paint(face);
-  for(const e of entities){const a=e.yaw||0,c=Math.cos(a),s=Math.sin(a);for(const face of e.mesh.faces)paint({k:face.k,p:face.p.map(([x,y,z])=>[x*c+z*s+e.x,y+(e.y||0),-x*s+z*c+e.z])})}
+  for(const e of entities){const a=e.yaw||0,c=Math.cos(a),s=Math.sin(a);for(const face of e.mesh.faces)paint({k:face.k,surface:face.surface,uv:face.surface&&face.surface!=='plain'?surfaceUV(face.p,face.surface):null,p:face.p.map(([x,y,z])=>[x*c+z*s+e.x,y+(e.y||0),-x*s+z*c+e.z])})}
   if(!inside){const key=atmosphereKey(frame);if(key!==lastKey||!atmosphere){atmosphere=makeAtmosphere(frame);lastKey=key}drawAtmosphere(raster,atmosphere,frame,f)}
   image.data.set(raster.rgba);out.putImageData(image,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=quality==='high'?'high':'medium';ctx.drawImage(off,0,0,canvas.width,canvas.height);
-  const elapsed=performance.now()-now;if(quality==='auto'){if(elapsed>78&&adaptive>360){adaptive=Math.max(360,adaptive-40);unchanged=0}else if(elapsed<30){if(++unchanged>35&&adaptive<800){adaptive+=20;unchanged=0}}else unchanged=0}
+  const elapsed=performance.now()-now;if(quality==='auto'){if(!still&&elapsed>78&&adaptive>440){adaptive=Math.max(440,adaptive-40);unchanged=0}else if(elapsed<30){if(++unchanged>35&&adaptive<800){adaptive+=20;unchanged=0}}else unchanged=0}
  }
- return {software:true,mode:'depth-canvas',resize(){},draw,setQuality(value){quality=value;adaptive=520}};
+ return {software:true,mode:'depth-canvas',resize(){},draw,setQuality(value){quality=value;adaptive=640}};
 }

@@ -24,6 +24,8 @@ v0.8: ev, okul ve market iç mekânlarına ahşap, seramik, kumaş, metal malzem
 
 v0.13: kamusal görsel referanslardan esinlenen okul, Migros, tiyatro ve Park Kafe cepheleri; zenginleştirilmiş özgün malzemeler ve apartman donatıları; görüntü alanı elemesi ve daha yüksek yedek çizim çözünürlüğü; 10 kamusal hedefli mahalle keşif modu. [Referanslar, sınırlar ve modüller](docs/REAL_WORLD_REFERENCES.md).
 
+v0.14: özgün fotoğrafik asfalt, sıva, kaldırım, cam ve apartman cephe atlasları; yuvarlatılmış yatak, iyileştirilmiş gölgeler ve araç yönü. [Görsel kalite paketi](docs/VISUAL_QUALITY_V14.md).
+
 ## Yerel çalıştırma
 
 ```bash

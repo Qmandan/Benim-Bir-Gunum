@@ -6,6 +6,7 @@ import {free} from '../../engine/navigation.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(x,z,p)=>Math.hypot(x-p[0],z-p[1]);
 const heading=s=>Math.atan2(s.pb[0]-s.pa[0],-(s.pb[1]-s.pa[1]));
+export function carYaw(c){return -heading(c.route.segment)-(c.dir===-1?Math.PI:0)-(c.turn>0?(1-c.turn/.85)*Math.PI:0)}
 export function carPosition(c){const {segment:s}=c.route;return segmentPoint(s,c.d,c.lateral*s.width*.23)}
 export function makeCar(route){return {route,d:Math.min(route.segment.cost-2,2+route.segment.cost*(.16+(route.index%7)*.09)),dir:1,lateral:1,turn:0,turnFrom:1,stopped:false}}
 export function stepCar(c,dt,time,player,occupants=[]){
@@ -26,7 +27,7 @@ export function stepCar(c,dt,time,player,occupants=[]){
 export function walkPosition(route,time){
  const s=route.segment,len=s.cost-1.4,progress=(time*(.72+(route.index%4)*.09)+route.index*1.7)%(2*len),dir=progress<len?1:-1;
  const d=.7+(dir===1?progress:2*len-progress);
- const [x,z]=segmentPoint(s,d,route.lateral);return {x,z,yaw:heading(s)+(dir===-1?Math.PI:0)};
+ const [x,z]=segmentPoint(s,d,route.lateral);return {x,z,yaw:-heading(s)-(dir===-1?Math.PI:0)};
 }
 const playAreas=[{name:'Zeynep',x:41,z:14.6,rx:1.05,rz:.70,phase:0},{name:'Mert',x:43.6,z:15.0,rx:.85,rz:.55,phase:2}];
 export function parkChildren(time){return playAreas.map((p,i)=>{
@@ -49,7 +50,7 @@ export function createNeighborhoodLife(){
   if(isCity(x,z)){
    const nearby=cars.filter(c=>dist(x,z,carPosition(c))<45);
    const positions=nearby.map(carPosition);
-   for(let i=0;i<nearby.length;i++){const c=nearby[i];if(active)stepCar(c,dt,seconds,[x,z],positions.filter((_,j)=>i!==j));const [px,pz]=carPosition(c),angle=heading(c.route.segment)+(c.dir===-1?Math.PI:0)+(c.turn>0?(1-c.turn/.85)*Math.PI:0);add({mesh:vehicle(c.route.index%6),x:px,z:pz,y:.05,yaw:angle},true)}
+   for(let i=0;i<nearby.length;i++){const c=nearby[i];if(active)stepCar(c,dt,seconds,[x,z],positions.filter((_,j)=>i!==j));const [px,pz]=carPosition(c),angle=carYaw(c);add({mesh:vehicle(c.route.index%6),x:px,z:pz,y:.05,yaw:angle},true)}
    const walks=walkRoutes.filter(r=>dist(x,z,r.center)<45).map(r=>({r,p:walkPosition(r,seconds)})).sort((a,b)=>dist(x,z,[a.p.x,a.p.z])-dist(x,z,[b.p.x,b.p.z])).slice(0,14);
    for(const {r,p} of walks){const child=r.index%7===0,frame=Math.floor(seconds*5+r.index)%4;add({mesh:human(r.index%6,frame,child),...p,y:.055})}
    entities.push(...signalEntities(seconds,x,z));
