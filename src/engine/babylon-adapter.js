@@ -38,7 +38,7 @@ export function convertVertexData(raw,first=0,last=raw.length,surface='plain',sm
   const data=new VertexData();data.positions=positions;data.colors=colors;data.indices=indices;data.normals=normals;data.uvs=uvs;
   return data;
 }
-export function createGameScene(engine,vertices,surfaceKinds=[]){
+export function createGameScene(engine,vertices,surfaceKinds=[],textureProvider=surfacePixels){
   const scene=new Scene(engine);
   scene.useRightHandedSystem=true;
   scene.clearColor=new Color4(.66,.86,.94,1);
@@ -58,7 +58,7 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
   for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const u=i/cols,v=j/rows,e=(.5-v)*Math.PI,a=u*Math.PI*2,c=Math.cos(e);positions.push(115*Math.sin(a)*c,115*Math.sin(e),-115*Math.cos(a)*c);uvs.push(u,v)}
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let a=j*(cols+1)+i,b=a+cols+1;indices.push(a,b,a+1,a+1,b,b+1)}
   domeData.positions=positions;domeData.uvs=uvs;domeData.indices=indices;domeData.applyToMesh(dome);
-  const skyMat=new StandardMaterial('atmosphere-material',scene);skyMat.disableLighting=true;skyMat.backFaceCulling=false;skyMat.disableDepthWrite=true;skyMat.fogEnabled=false;skyMat.emissiveColor=Color3.White();
+  const skyMat=new StandardMaterial('atmosphere-material',scene);skyMat.disableLighting=true;skyMat.backFaceCulling=false;skyMat.disableDepthWrite=true;skyMat.fogEnabled=false;skyMat.emissiveColor=Color3.Black();
   const initialSky=makeAtmosphere(),skyTexture=RawTexture.CreateRGBATexture(initialSky.rgba,initialSky.width,initialSky.height,scene,false,false,Texture.BILINEAR_SAMPLINGMODE);
   skyTexture.wrapU=Texture.WRAP_ADDRESSMODE;skyTexture.wrapV=Texture.CLAMP_ADDRESSMODE;skyMat.emissiveTexture=skyTexture;skyMat.diffuseColor=Color3.Black();dome.material=skyMat;dome.isPickable=false;dome.infiniteDistance=true;dome.renderingGroupId=0;dome.alwaysSelectAsActiveMesh=true;dome.setEnabled(false);
   let skyKey='',quality='auto',shadows=null;
@@ -75,7 +75,7 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
   const materials=new Map([['plain',mat]]);
   function materialFor(name){
     if(materials.has(name))return materials.get(name);
-    const {rgba,normal,size}=surfacePixels(name,256),config=surfaces[name];
+    const {rgba,normal,size}=textureProvider(name,256),config=surfaces[name];
     const m=new PBRMaterial('surface-'+name,scene);
     m.albedoTexture=RawTexture.CreateRGBATexture(rgba,size,size,scene,true,false,Texture.TRILINEAR_SAMPLINGMODE);
     m.albedoTexture.wrapU=Texture.WRAP_ADDRESSMODE;m.albedoTexture.wrapV=Texture.WRAP_ADDRESSMODE;
@@ -113,12 +113,12 @@ export function createGameScene(engine,vertices,surfaceKinds=[]){
   }
   return {scene,camera,chunks,materials,update,setQuality};
 }
-export function createBabylonRenderer(canvas,vertices,surfaceKinds=[]){
+export function createBabylonRenderer(canvas,vertices,surfaceKinds=[],textureProvider=surfacePixels){
   if(!Engine.isSupported())return null;
   let engine;
   try{
     engine=new Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false,doNotHandleContextLost:false,powerPreference:'high-performance'},false);
-    let game=createGameScene(engine,vertices,surfaceKinds);
+    let game=createGameScene(engine,vertices,surfaceKinds,textureProvider);
     engine.setHardwareScalingLevel(1);
     return {
       software:false,mode:'babylon',scene:game.scene,
